@@ -1,4 +1,6 @@
-"""Build data/law.db: the cases table (existence index, 1950-2025) and its FTS5 index.
+"""Build data/law.db: the cases table (existence index, 1950-2026) and its FTS5 index.
+
+2026 is a partial year (still being published) and is marked so in the coverage table.
 
 Usage: python scripts/build_index.py [metadata_dir] [db_path]
 """
@@ -16,7 +18,8 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 from stillstands.names import norm, split_parties  # noqa: E402
 from stillstands.db import SCHEMA  # noqa: E402
 
-FIRST, LAST = 1950, 2025
+FIRST, LAST = 1950, 2026
+PARTIAL_YEARS = {2026}
 
 
 def clean(v) -> str:
@@ -59,6 +62,12 @@ def main(meta_dir: str = "data/raw/metadata", db_path: str = "data/law.db") -> N
         rows,
     )
     con.execute("INSERT INTO cases_fts(cases_fts) VALUES ('rebuild')")
+    for ty, n_ty in con.execute("SELECT tar_year, COUNT(*) FROM cases GROUP BY tar_year").fetchall():
+        con.execute(
+            "INSERT INTO coverage(year, cases, partial) VALUES (?,?,?) "
+            "ON CONFLICT(year) DO UPDATE SET cases=excluded.cases, partial=excluded.partial",
+            (ty, n_ty, int(ty in PARTIAL_YEARS)),
+        )
     con.commit()
 
     n = con.execute("SELECT COUNT(*) FROM cases").fetchone()[0]

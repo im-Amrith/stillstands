@@ -33,15 +33,40 @@ CREATE TABLE IF NOT EXISTS treatments (
     label         TEXT NOT NULL,      -- normalised label, e.g. 'overruled', 'relied on'
     label_raw     TEXT,               -- label exactly as printed
     page          INTEGER,            -- 1-based PDF page of the source text
-    evidence_text TEXT NOT NULL       -- the source line(s) it came from
+    evidence_text TEXT NOT NULL,      -- the source line(s) it came from
+    evidence_type TEXT NOT NULL DEFAULT 'case_law_cited'
+                                      -- 'case_law_cited': label printed in the report's Case Law Cited list
+                                      -- 'judgment_text': explicit overruling words in the judgment body
 );
 CREATE INDEX IF NOT EXISTS treatments_cited ON treatments(cited_id);
 CREATE INDEX IF NOT EXISTS treatments_citing ON treatments(citing_id);
 CREATE TABLE IF NOT EXISTS coverage (
-    year   INTEGER PRIMARY KEY,
-    pdfs   INTEGER,
-    parsed INTEGER,
-    failed INTEGER
+    year    INTEGER PRIMARY KEY,      -- bucket year partition
+    cases   INTEGER,                  -- rows in the cases table from this partition
+    pdfs    INTEGER,                  -- NULL until the year's PDFs are parsed
+    parsed  INTEGER,
+    no_section INTEGER,
+    failed  INTEGER,
+    partial INTEGER NOT NULL DEFAULT 0  -- 1 = year still being published (2026)
+);
+-- Parallel citations seen next to an SCR/INSC citation that resolved to one case.
+CREATE TABLE IF NOT EXISTS aliases (
+    key     TEXT PRIMARY KEY,         -- normalised, e.g. '(2009) 8 SCC 751', 'AIR 1976 SC 2'
+    kind    TEXT NOT NULL,            -- 'SCC' | 'AIR' | 'INSC' | 'SCC_ONLINE'
+    case_id TEXT NOT NULL,
+    seen    INTEGER NOT NULL          -- how many Case Law Cited entries showed this pairing
+);
+-- Cited cases that did not resolve to our index, kept so we can say "cited in X".
+CREATE TABLE IF NOT EXISTS cited_elsewhere (
+    pet_norm  TEXT,
+    res_norm  TEXT,
+    cites     TEXT,                   -- normalised citation keys, ' | ' separated
+    cited_raw TEXT NOT NULL,
+    citing_id TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS cited_elsewhere_citing ON cited_elsewhere(citing_id);
+CREATE VIRTUAL TABLE IF NOT EXISTS cited_elsewhere_fts USING fts5(
+    pet_norm, res_norm, cites, content='cited_elsewhere', content_rowid='rowid', tokenize='unicode61'
 );
 """
 

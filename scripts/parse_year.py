@@ -1,6 +1,8 @@
-"""Parse every judgment PDF of one year into the treatments table.
+"""Parse every judgment PDF of one year's partition into the treatments table.
 
-Usage: python scripts/parse_year.py YEAR [pdf_dir] [db_path]
+Stores links with cited_id NULL; run scripts/resolve.py afterwards to match cited cases
+(aliases are learned from all parsed years, so resolution is a separate pass).
+Usage: python scripts/parse_year.py YEAR [YEAR ...]
 """
 from __future__ import annotations
 
@@ -10,31 +12,36 @@ import sys
 from collections import Counter
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
-from stillstands.caselaw import NoSection, Unterminated, extract_text, parse_case_law  # noqa: E402
+from stillstands.caselaw import (NoSection, Unterminated, extract_old_headnotes, extract_text,  # noqa: E402
+                                 parse_case_law, parse_old_headnotes)
 from stillstands.db import connect  # noqa: E402
-from stillstands.match import court_hint, match_citation  # noqa: E402
 
 
-def main(year: str, pdf_dir: str | None = None, db_path: str = "data/law.db") -> None:
-    year_i = int(year)
+def parse_year(con, year: int, pdf_dir: str | None = None) -> None:
     pdf_dir = pdf_dir or f"data/pdfs/{year}"
-    con = connect(db_path)
     files = sorted(glob.glob(os.path.join(pdf_dir, "*.pdf")))
+    if not files:
+        sys.exit(f"no PDFs in {pdf_dir}")
     ids = [os.path.basename(f).removesuffix("_EN.pdf") for f in files]
     con.execute(
-        f"DELETE FROM treatments WHERE citing_id IN ({','.join('?' * len(ids))})", ids
+        f"DELETE FROM treatments WHERE evidence_type='case_law_cited' AND citing_id IN "
+        f"({','.join('?' * len(ids))})", ids,
     )
     stats = Counter()
     labels = Counter()
-    match_how = Counter()
-    status_by_court = Counter()
     fails: list[tuple[str, str]] = []
     for f, cid in zip(files, ids):
         stats["pdfs"] += 1
         if not con.execute("SELECT 1 FROM cases WHERE id=?", (cid,)).fetchone():
             stats["citing_not_in_index"] += 1
         try:
-            links = parse_case_law(extract_text(f))
+            try:
+                links = parse_case_law(extract_text(f))
+                stats["layout_new"] += 1
+            except NoSection:
+                # Older print layout: case lists at the end of headnote paragraphs.
+                links = parse_old_headnotes(extract_old_headnotes(f))
+                stats["layout_old"] += 1
         except NoSection:
             stats["no_section"] += 1
             continue
@@ -48,38 +55,28 @@ def main(year: str, pdf_dir: str | None = None, db_path: str = "data/law.db") ->
             fails.append((cid, "section found but no links parsed"))
             continue
         stats["parsed"] += 1
-        for link in links:
-            r = match_citation(con, link.cited_raw)
-            hint = court_hint(link.cited_raw)
-            labels[link.label] += 1
-            match_how[r.how if r.status == "MATCHED" else r.status] += 1
-            status_by_court[(hint or "unknown", r.status)] += 1
-            con.execute(
-                "INSERT INTO treatments(citing_id, cited_id, cited_raw, label, label_raw, page,"
-                " evidence_text) VALUES (?,?,?,?,?,?,?)",
-                (cid, r.case_id if r.status == "MATCHED" else None, link.cited_raw,
-                 link.label, link.label_raw, link.page, link.evidence_text),
-            )
+        con.executemany(
+            "INSERT INTO treatments(citing_id, cited_raw, label, label_raw, page, evidence_text,"
+            " evidence_type) VALUES (?,?,?,?,?,?,'case_law_cited')",
+            [(cid, l.cited_raw, l.label, l.label_raw, l.page, l.evidence_text) for l in links],
+        )
+        labels.update(l.label for l in links)
     con.execute(
-        "INSERT OR REPLACE INTO coverage(year, pdfs, parsed, failed) VALUES (?,?,?,?)",
-        (year_i, stats["pdfs"], stats["parsed"], len(fails)),
+        "INSERT INTO coverage(year, pdfs, parsed, no_section, failed) VALUES (?,?,?,?,?) "
+        "ON CONFLICT(year) DO UPDATE SET pdfs=excluded.pdfs, parsed=excluded.parsed, "
+        "no_section=excluded.no_section, failed=excluded.failed",
+        (year, stats["pdfs"], stats["parsed"], stats["no_section"], len(fails)),
     )
     con.commit()
-
-    n_links = sum(labels.values())
-    print(f"year {year}: PDFs {stats['pdfs']}, parsed {stats['parsed']}, "
-          f"no 'Case Law Cited' section {stats['no_section']}, failed {len(fails)}")
-    print(f"citing PDFs missing from cases table: {stats['citing_not_in_index']}")
+    print(f"year {year}: PDFs {stats['pdfs']}, parsed {stats['parsed']}, no section "
+          f"{stats['no_section']}, failed {len(fails)}, links {sum(labels.values())}, "
+          f"citing PDFs not in index {stats['citing_not_in_index']} "
+          f"(layout: new {stats['layout_new']}, old {stats['layout_old']})", flush=True)
     for cid, why in fails:
         print(f"  FAILED {cid}: {why}")
-    print(f"links: {n_links}")
-    for lab, n in labels.most_common():
-        print(f"  {n:6}  {lab}")
-    print("cited-case match:", dict(match_how))
-    print("by court hint x status:")
-    for (h, s), n in sorted(status_by_court.items()):
-        print(f"  {h:8} {s:10} {n}")
 
 
 if __name__ == "__main__":
-    main(*sys.argv[1:])
+    con = connect()
+    for y in sys.argv[1:]:
+        parse_year(con, int(y))

@@ -1,0 +1,92 @@
+{
+ "seed": 20261225,
+ "cases": 200,
+ "results": {
+  "swapped, real citation": {
+   "POSSIBLE": 100
+  },
+  "swapped, names and year only": {
+   "POSSIBLE": 100
+  },
+  "unchanged, real citation": {
+   "MATCHED": 100
+  },
+  "unchanged, names and year only": {
+   "MATCHED": 97,
+   "POSSIBLE": 3
+  },
+  "messy, real citation": {
+   "MATCHED": 100
+  },
+  "messy, names and year only": {
+   "MATCHED": 95,
+   "POSSIBLE": 5
+  }
+ },
+ "not_as_expected": [
+  {
+   "kind": "unchanged",
+   "text": "NARMADA BACHAO ANDOLAN v. STATE OF MADHYA PRADESH (2011)",
+   "status": "POSSIBLE",
+   "matched": null,
+   "expected": "2011_12_84_114",
+   "reason": "several cases in our index share these party names"
+  },
+  {
+   "kind": "unchanged",
+   "text": "STATE OF PUNJAB AND ORS. v. GURSHARAN SINGH AND ORS. (1996)",
+   "status": "POSSIBLE",
+   "matched": null,
+   "expected": "S_1996_9_663_668",
+   "reason": "several cases in our index share these party names"
+  },
+  {
+   "kind": "unchanged",
+   "text": "STATE OF PUNJAB AND ORS. v. BALBIR SINGH (2004)",
+   "status": "POSSIBLE",
+   "matched": null,
+   "expected": "S_2004_4_368_379",
+   "reason": "several cases in our index share these party names"
+  },
+  {
+   "kind": "messy",
+   "text": "NARMADA BACHAO ANDOLAN and Anr. v. STATE OF M.P. and Anr. (2011)",
+   "status": "POSSIBLE",
+   "matched": null,
+   "expected": "2011_12_84_114",
+   "reason": "several cases in our index share these party names"
+  },
+  {
+   "kind": "messy",
+   "text": "Jain & Ors v. UOI and Anr. (1969)",
+   "status": "POSSIBLE",
+   "matched": null,
+   "expected": "1970_1_673_677",
+   "reason": "only one party name matches a case in our index"
+  },
+  {
+   "kind": "messy",
+   "text": "STATE OF PUNJAB & ORS. v. Gursharan Singh (1996)",
+   "status": "POSSIBLE",
+   "matched": null,
+   "expected": "S_1996_9_663_668",
+   "reason": "several cases in our index share these party names"
+  },
+  {
+   "kind": "messy",
+   "text": "SHAH v. State Of Jammu & Kashmir & Ors. (1979)",
+   "status": "POSSIBLE",
+   "matched": null,
+   "expected": "1980_1_1104_1113",
+   "reason": "only one party name matches a case in our index"
+  },
+  {
+   "kind": "messy",
+   "text": "State Of Punjab And Anr. v. Balbir Singh And Anr. (2004)",
+   "status": "POSSIBLE",
+   "matched": null,
+   "expected": "S_2004_4_368_379",
+   "reason": "several cases in our index share these party names"
+  }
+ ]
+}

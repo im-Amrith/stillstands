@@ -57,20 +57,40 @@ draft -> Reader -> [Authority -> Quote] and [Compliance] -> Challenger -> Report
 
 ## How well it works
 
-### Blind test: 20 citations, scored once
+We report three results separately, because they prove different things.
 
-The project owner supplied these rows after the matching code was frozen. This is the result exactly as scored. **We missed our main target.**
+### 1. Blind 20, before fixes
 
-| Measure | Result |
+The project owner supplied these 20 citations after the matching code was frozen, and we scored them once. This is the only
+result on citations we had never seen. **We missed our main target.**
+
+### 2. Blind 20, after fixes, not blind
+
+We then fixed the causes and ran the same rows again. By now we knew the answers, so this only shows that the fixes work.
+
+| Measure | 1. Before fixes | 2. After fixes, not blind |
+|---|---|---|
+| Made-up or altered citations accepted as real (target: 0) | **3 of 8** | 0 of 8 |
+| Made-up or altered citations marked "possible, please confirm" | 5 of 8 | 8 of 8 |
+| Real cases matched, including overruled ones | 10 of 12 | 11 of 12 |
+| Overruled cases flagged | 3 of 4 | 4 of 4 |
+| Cases wrongly flagged as overruled | 0 of 8 | 0 of 8 |
+
+The three wrong matches paired a real citation with one wrong party name, such as "Vishaka v. State of Gujarat" for
+*Vishaka v. State of Rajasthan*. The tool now says which case the citation belongs to and asks the user to check.
+
+### 3. Stress test
+
+A script takes 200 real cases from our index (fixed random seed) and rewrites them.
+
+| Version of each case | Accepted as the case |
 |---|---|
-| Made-up or altered citations accepted as real | **3 of 8** (target: 0) |
-| Made-up or altered citations marked "possible, please confirm" | 5 of 8 |
-| Real cases matched, including overruled ones | 10 of 12 |
-| Overruled cases flagged | 3 of 4 |
-| Cases wrongly flagged as overruled | 0 of 8 |
+| One party swapped for another case's party (target: 0) | 0 of 200 |
+| Unchanged | 197 of 200 |
+| Messy: abbreviations, "& Ors", missing initials | 195 of 200 |
 
-All three wrong matches paired a real citation with one wrong party name, such as "Vishaka v. State of Gujarat" for
-*Vishaka v. State of Rajasthan*. This is not fixed yet.
+The first full run accepted 1 swapped case of 200, and four extra seeds showed 3 more in 800. We fixed the causes. Three new seeds
+then gave 0 of 600. The cases come from our own index, so this says nothing about cases outside it.
 
 ### Our own 40 citations
 
@@ -80,17 +100,24 @@ All three wrong matches paired a real citation with one wrong party name, such a
 | Real cases accepted | 25 of 25 | 10 of 25 |
 
 This comparison favours us: the real cases came from our own index, and 15 rows were scored both before and after a
-matcher fix. We don't quote an overruled score for this set, because at least one of its 10 labels rests on a dissent. The rows, results
-and proof are in [`eval/`](eval/README.md).
+matcher fix. All 10 overruled rows were flagged too, but they come from our own labels, so that only tests the lookup. One of
+those rows was replaced because its label came from a dissent. The rows, results and proof are in [`eval/`](eval/README.md).
+
+### Whose view is it?
+
+A printed "overruled" label can come from a dissenting judge, or from a later judgment that only reports the news. We
+re-checked all 78 cases with such a label: 73 were overruled by the Court (26 of them in part), 2 only in a dissent, and 3 are unclear.
+The last two groups show a caution instead. The words behind each one are in [`eval/overruled_audit.md`](eval/overruled_audit.md),
+which a lawyer has not reviewed.
 
 ## Known limits
 
 - The index holds 38,429 cases from the Supreme Court Reports, 1950 to 2026 (2026 is partial). It doesn't hold every
   Supreme Court judgment, or any High Court judgment. "Not found" doesn't mean a case isn't real.
-- Later treatment is read from judgments of 2018 to 2026 only, and our parser misses some lists. For example, it misses
-  that *Navtej Singh Johar* (2018) overruled *Suresh Kumar Koushal*. "No negative treatment found" doesn't mean good law.
-- A printed "overruled" label can come from a dissenting judge, and we don't tell these apart yet.
-- "Not in our index" can be wrong when the official title is much longer than the usual name.
+- Later treatment is read from judgments of 2018 to 2026 only, and 5,770 of the 6,951 reports from those
+  years have a case list we could read. Of 107 printed "overruled" labels, our parser misses 1 (it missed 24 at first). "No negative treatment found" doesn't mean good law.
+- We tell a majority from a dissent by the report's own headings. When they don't say, we show a caution.
+- Some real citations come back as "possible", for example when several cases share the same names. *Puttaswamy* is one.
 - The claim check compares a few passages, not the whole judgment. Scans of old reports contain errors.
 - All 12 DPDP duties are marked "not yet in force". A person should check them before relying on them.
 - Uploads are PDF or text, up to 5 MB and 20 pages. Scanned pages without text can't be read.

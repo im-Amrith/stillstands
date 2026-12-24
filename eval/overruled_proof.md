@@ -6,14 +6,14 @@ Every quoted sentence was found on its page by `scripts/make_overruled_proof.py`
 | Row | Case | Strength |
 |---|---|---|
 | e16 | Adri Dharan Das v. State of West Bengal, (2005) 4 SCC 303 | Clear, limited in scope |
-| e17 | State of Haryana v. S. L. Arora & Company, [2010] 2 SCR 297 | Clear, but our tool names the wrong judgment |
+| e17 | State of Haryana v. S. L. Arora & Company, [2010] 2 SCR 297 | Clear |
 | e18 | United India Insurance Co. Ltd. v. Antique Art Exports Pvt. Ltd., (2019) 5 SCC 362 | Clear |
 | e19 | Nirmal Jeet Kaur v. The State of Madhya Pradesh, [2004] Supp. 3 SCR 1006 | Clear, limited in scope |
 | e20 | Jaswant Singh Gill v. M/s. Bharat Coking Coal Ltd., (2007) 1 SCC 663 | Clear |
 | e21 | P. Kannadasan v. State of Tamil Nadu, [1996] Supp. 4 SCR 92 | Clear, limited in scope |
 | e22 | M/s N. N. Global Mercantile Private Limited v. M/s Indo Unique Flame Ltd., (2023) 7 SCC 1 | Clear |
 | e23 | Sebi Through Its Chaihman v. Roofit Industries Ltd., [2015] 12 SCR 190 | Label only |
-| e24 | United India Insurance Co. Ltd. v. Hyundai Engineering and Construction Co. Ltd., (2018) 17 SCC 607 | NOT proved: the label is a dissenting judge's |
+| e24 | Oriental Insurance Co. Ltd. V. Angad Kol, (2009) 11 SCC 356 | Clear |
 | e25 | The Commissioner of Commercial Tax, Ranchi v. M/s. Swarn Rekha Cokes and Coals Pvt. Ltd., [2004] Supp. 2 SCR 633 | Clear, limited in scope |
 
 ## e16: Adri Dharan Das v. State of West Bengal, (2005) 4 SCC 303
@@ -29,7 +29,7 @@ Every quoted sentence was found on its page by `scripts/make_overruled_proof.py`
 
 ## e17: State of Haryana v. S. L. Arora & Company, [2010] 2 SCR 297
 
-**Clear, but our tool names the wrong judgment.** The overruling judgment is Hyder Consulting (2014). Our data covers 2018 onwards, so the tool says "Noted as overruled in UHL Power (2022)", which only reports it. Hyder was 2 to 1: Justice Sapre agreed with Justice Bobde (p. 50); the Chief Justice would have kept S.L. Arora (p. 28).
+**Clear.** The overruling judgment is Hyder Consulting (2014). Our data covers 2018 onwards, so the tool learns this from UHL Power (2022) and says "Overruled by Hyder Consulting (2014), as UHL Power (2022) records". Hyder was 2 to 1: Justice Sapre agreed with Justice Bobde (p. 50); the Chief Justice would have kept S.L. Arora (p. 28).
 
 - Justice Bobde's own words (old scan), in M/S. HYDER CONSULTING (UK) LTD. versus GOVERNOR, STATE OF ORISSA THROUGH CHIEF ENGINEER (2014), [PDF p. 50](https://indian-supreme-court-judgments.s3.amazonaws.com/data/pdf/year=2014/english/2014_14_1029_1081_EN.pdf#page=50)
   > case is wrongly decided in that it holds that a sum directed to be paid by
@@ -96,24 +96,18 @@ Every quoted sentence was found on its page by `scripts/make_overruled_proof.py`
 
 - [ ] Confirmed by owner
 
-## e24: United India Insurance Co. Ltd. v. Hyundai Engineering and Construction Co. Ltd., (2018) 17 SCC 607
+## e24: Oriental Insurance Co. Ltd. V. Angad Kol, (2009) 11 SCC 356
 
-**NOT proved: the label is a dissenting judge's.** A dissent cannot overrule a case, so our label for this row looks wrong, and the tool repeats the same mistake. That judgment, NN Global (April 2023), is also e22, which seven judges overruled in December 2023. We suggest replacing this row, but have not changed it.
+**Clear.** Replacement row, picked by a fixed random seed. One opinion for the whole bench. The old row (Hyundai Engineering) was marked overruled only in a dissent.
 
-- Printed label, in the list under Justice Hrishikesh Roy's dissent (his part starts on p. 9), in M/S N. N. GLOBAL MERCANTILE PRIVATE LIMITED versus M/S INDO UNIQUE FLAME LTD. & ORS. (2023), [PDF p. 11](https://indian-supreme-court-judgments.s3.amazonaws.com/data/pdf/year=2023/english/2023_9_285_492_EN.pdf#page=11)
-  > United India Insurance Company Limited v. Hyundai Engineering and Construction Company Limited (2018) 17 SCC 607 : [2018] 12 SCR 1085; - overruled.
-- Where that part starts, in M/S N. N. GLOBAL MERCANTILE PRIVATE LIMITED versus M/S INDO UNIQUE FLAME LTD. & ORS. (2023), [PDF p. 9](https://indian-supreme-court-judgments.s3.amazonaws.com/data/pdf/year=2023/english/2023_9_285_492_EN.pdf#page=9)
-  > per HRISHIKESH ROY, J. (dissenting)
-- Justice Roy's own words, also in dissent, in M/S N. N. GLOBAL MERCANTILE PRIVATE LIMITED versus M/S INDO UNIQUE FLAME LTD. & ORS. (2023), [PDF p. 207](https://indian-supreme-court-judgments.s3.amazonaws.com/data/pdf/year=2023/english/2023_9_285_492_EN.pdf#page=207)
-  > do not set out the correct law
-- What happened next, in IN RE: INTERPLAY BETWEEN ARBITRATION AGREEMENTS UNDER THE ARBITRATION AND CONCILIATION ACT 1996 AND THE INDIAN STAMP ACT 1899 versus . (2023), [PDF p. 112](https://indian-supreme-court-judgments.s3.amazonaws.com/data/pdf/year=2023/english/2023_15_1081_1212_EN.pdf#page=112)
-  > The decision in NN Global 2 (supra) and SMS Tea Estates (supra) are overruled.
+- End of the operative sentence, in M/S BAJAJ ALLIANCE GENERAL INSURANCE CO. LTD. versus RAMBHA DEVI & ORS. (2024), [PDF p. 84](https://indian-supreme-court-judgments.s3.amazonaws.com/data/pdf/year=2024/english/2024_11_541_640_EN.pdf#page=84)
+  > Prabhu Lal (supra), Roshanben Rahemansha Fakir (supra) and Angad Kol (supra) are overruled based on the reasoning provided by us in this judgment.
 
 - [ ] Confirmed by owner
 
 ## e25: The Commissioner of Commercial Tax, Ranchi v. M/s. Swarn Rekha Cokes and Coals Pvt. Ltd., [2004] Supp. 2 SCR 633
 
-**Clear, limited in scope.** Only paragraphs 29 and 30 are overruled. The tool says "Noted as overruled" without that limit.
+**Clear, limited in scope.** Only paragraphs 29 and 30 are overruled. The tool says "in part".
 
 - Operative sentence, in STATE OF MADHYA PRADESH AND OTHERS versus LAFARGE DEALERS ASSOCIATION AND OTHERS (2019), [PDF p. 32](https://indian-supreme-court-judgments.s3.amazonaws.com/data/pdf/year=2019/english/2019_18_924_956_EN.pdf#page=32)
   > We would, therefore, respectfully overrule the contrary observations and ratio recorded in paragraphs 29 and 30 in Swarn Rekha Cokes and Coals Pvt. Ltd. (supra)

@@ -1,4 +1,4 @@
-"""Data contracts shared by every agent. FROZEN at the Phase 1 gate: change only with the owner's OK.
+"""Data contracts shared by every agent. FROZEN 24 Dec 2026: change only with the owner's OK.
 
 Phase 2/3 branches may not edit this file.
 """
@@ -22,6 +22,7 @@ TreatmentStatus = Literal[
 Severity = Literal["HIGH", "CHECK", "INFO"]
 Challenge = Literal["UPHELD", "WEAKENED", "REJECTED"]
 EvidenceType = Literal["case_law_cited", "judgment_text"]
+Basis = Literal["database", "text", "llm"]
 
 
 class Citation(BaseModel):
@@ -34,7 +35,7 @@ class Citation(BaseModel):
     year: int | None = None
     reporter_cite: str | None = None                   # e.g. '(2009) 8 SCC 751'
     claim: str | None = None                           # what the draft says the case holds
-    quoted_passage: str | None = None                  # text the draft puts in quotes from the case
+    quoted_passages: list[str] = Field(default_factory=list)   # text the draft puts in quotes from the case
 
 
 class Match(BaseModel):
@@ -73,13 +74,29 @@ class Finding(BaseModel):
     severity: Severity
     title: str
     quote: str                          # exact substring of the draft, or the finding is dropped
+    start: int                          # draft[start:end] == quote
+    end: int
+    citation_id: str | None = None
+    basis: Basis = "database"           # what the finding rests on. An LLM can never drop database/text findings
     source: str                         # where the fact came from (case id, PDF page, rule id)
     reason: str
+    source_text: str | None = None      # verbatim source passage(s) behind the finding
+    source_url: str | None = None
     challenge: Challenge | None = None
     challenge_reason: str | None = None
 
 
+class CitationCheck(BaseModel):
+    """One row of the report's citation table."""
+    citation: Citation
+    match: Match
+    case_title: str | None = None
+    treatment: Treatment | None = None  # only when MATCHED
+
+
 class Report(BaseModel):
+    citations: list[CitationCheck] = Field(default_factory=list)
+    notices: list[str] = Field(default_factory=list)   # text cut, LLM unavailable, quotes not tied to a case ...
     counts: dict[str, int]
     findings: list[Finding]
     coverage: dict[str, object]

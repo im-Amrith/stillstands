@@ -16,7 +16,8 @@ def test_overruled_family():
 def test_qualifier_and_typos():
     assert L.category("held not good law (insofar as the requirement of a notified order)") == L.NEGATIVE
     assert L.canonical("dsitinguished") == "distinguished"
-    assert L.category("need not be overruled") == L.POSITIVE
+    assert L.category("need not be overruled") == L.NEUTRAL
+    assert L.category("recalled") == L.NEGATIVE
 
 
 def test_unknown_label_needs_a_person():

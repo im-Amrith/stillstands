@@ -1,7 +1,7 @@
 """Generate eval/citations.jsonl: 40 citations written the way a draft would write them.
 
 15 real (no negative label found), 10 noted as overruled, 8 made up, 7 altered.
-15 rows (stratified, seeded) are marked 'heldout': never tune on them.
+15 rows (stratified, seeded) are marked "heldout". They were scored before and after a matcher fix: not a blind test.
 Every row has owner_checked=false until the owner checks the label by hand.
 Usage: python scripts/make_eval.py
 """
@@ -57,6 +57,10 @@ def negative_ids() -> set[str]:
 
 
 def main() -> None:
+    if os.path.exists("eval/citations.jsonl"):
+        # The rows depend on the database contents, so a rebuild gives a DIFFERENT set (and different
+        # held-out rows). The committed file is the eval set; row e34 was replaced by hand.
+        sys.exit("eval/citations.jsonl exists. Not overwriting the eval set.")
     rows: list[dict] = []
     neg = negative_ids()
     usable = [r for r in con.execute(

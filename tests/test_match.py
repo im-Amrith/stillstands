@@ -134,7 +134,7 @@ def test_cites_normalisation():
 # --- treatment -------------------------------------------------------------------------
 def _add(con, citing, cited, label, etype="case_law_cited", text="source"):
     con.execute("INSERT INTO treatments(citing_id, cited_id, cited_raw, label, label_raw, page, evidence_text,"
-                " evidence_type) VALUES (?,?,?,?,?,?,?,?)", (citing, cited, "raw", label, label, 10, text, etype))
+                " evidence_type) VALUES (?,?,?,?,?,?,?,?)", (citing, cited, "PV Narasimha Rao v. State (CBI/SPE)", label, label, 10, text, etype))
 
 
 def test_overruled_wording_and_overruling_case(con):
@@ -143,9 +143,29 @@ def test_overruled_wording_and_overruling_case(con):
     assert t.status == "OVERRULED_NOTED" and t.overruling_case is None
     assert t.summary == "Noted as overruled in SITA SOREN versus UNION OF INDIA (2024)."
     _add(con, "2024_3_462_584", "1998_2_870_1015", "overruled", "judgment_text",
-         "We disagree with and overrule the judgment of the majority on this aspect.")
+         "We have considered the reasoning in PV Narasimha Rao (supra). We disagree with and overrule "
+         "the judgment of the majority on this aspect.")
     t = get_treatment(con, "1998_2_870_1015")
-    assert t.overruling_case == "2024_3_462_584" and "own text says it overrules" in t.summary
+    assert t.overruling_case == "2024_3_462_584" and "report of that judgment says it overrules it" in t.summary
+    assert t.summary.startswith("Noted as overruled on this aspect in SITA SOREN")
+    assert '"We disagree with and overrule the judgment of the majority on this aspect."' in t.summary
+
+
+def test_overruling_sentence_about_another_case_is_not_used(con):
+    _add(con, "2024_3_462_584", "1998_2_870_1015", "overruled")
+    _add(con, "2024_3_462_584", "1998_2_870_1015", "overruled", "judgment_text",
+         "The view in PV Narasimha Rao (supra) was cited. The decision in SMS Tea (supra) stands overruled.")
+    t = get_treatment(con, "1998_2_870_1015")
+    assert t.status == "OVERRULED_NOTED" and t.overruling_case is None and "SMS Tea" not in t.summary
+
+
+def test_conflicting_labels_in_one_report_are_both_shown(con):
+    _add(con, "2024_3_462_584", "2012_7_988_1010", "affirmed")
+    _add(con, "2024_3_462_584", "2012_7_988_1010", "overruled")
+    _add(con, "2024_2_946_988", "2012_7_988_1010", "relied on")
+    t = get_treatment(con, "2012_7_988_1010")
+    assert t.status == "OVERRULED_NOTED" and 'also marks it "affirmed"' in t.summary
+    assert [e.label_raw for e in t.evidence] == ["overruled", "affirmed"]
 
 
 def test_other_negative_shows_exact_label(con):

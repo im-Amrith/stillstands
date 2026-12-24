@@ -1,4 +1,4 @@
-"""Map printed treatment labels to categories.  PROPOSED: not frozen until the owner signs off.
+"""Map printed treatment labels to categories.  FROZEN: owner signed off at the Phase 1 gate.
 
 The UI always shows the label exactly as printed. The category only decides severity and
 which Treatment status a case gets. Only OVERRULED is ever described as 'overruled'.
@@ -44,8 +44,9 @@ CATEGORY = {
     "held not correct view": NEGATIVE, "held not correct": NEGATIVE, "held incorrect view": NEGATIVE,
     "not the correct position in law": NEGATIVE, "partly incorrect": NEGATIVE,
     "partly disapproved": NEGATIVE, "held, erroneous to an extent": NEGATIVE,
+    "recalled": NEGATIVE,
     # caution
-    "reconsidered": CAUTION, "recalled": CAUTION, "held not binding": CAUTION,
+    "reconsidered": CAUTION, "held not binding": CAUTION,
     "not a binding precedent": CAUTION, "corrected to an extent": CAUTION,
     "modified and clarified to an extent": CAUTION, "minority view held correct": CAUTION,
     "modified": CAUTION, "reversed": CAUTION, "set aside": CAUTION,
@@ -55,7 +56,7 @@ CATEGORY = {
     "relied on": POSITIVE, "followed": POSITIVE, "approved": POSITIVE, "affirmed": POSITIVE,
     "impliedly affirmed": POSITIVE, "held good law": POSITIVE, "held correct law": POSITIVE,
     "correct law": POSITIVE, "explained and relied on": POSITIVE, "clarified and relied on": POSITIVE,
-    "concurred": POSITIVE, "held not per incuriam": POSITIVE, "need not be overruled": POSITIVE,
+    "concurred": POSITIVE, "held not per incuriam": POSITIVE,
     "applied": POSITIVE, "upheld": POSITIVE,
     # neutral
     "referred to": NEUTRAL, "distinguished": NEUTRAL, "held inapplicable": NEUTRAL,
@@ -63,6 +64,7 @@ CATEGORY = {
     "distinguished and held inapplicable": NEUTRAL, "clarified": NEUTRAL, "explained": NEUTRAL,
     "discussed": NEUTRAL, "considered": NEUTRAL, "cited": NEUTRAL, "unlabelled": NEUTRAL,
     "held partly inapplicable": NEUTRAL, "partly applicable": NEUTRAL, "held prospectively applicable": NEUTRAL,
+    "need not be overruled": NEUTRAL,
 }
 
 NEGATIVE_CATEGORIES = (OVERRULED, PARTLY_OVERRULED, DOUBTED, NEGATIVE)

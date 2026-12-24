@@ -1,0 +1,4 @@
+{"id": "b01", "citation": "Party A v. Party B, (2001) 1 SCC 1", "truth": "real", "overruled": false, "note": "how you checked it"}
+{"id": "b02", "citation": "Party C v. Party D (1999)", "truth": "real", "overruled": true, "note": "overruled in E v. F (2020), read at ..."}
+{"id": "b03", "citation": "Invented v. Name, (2015) 3 SCC 999", "truth": "made_up", "overruled": null, "note": ""}
+{"id": "b04", "citation": "Real Party v. Wrong Party (2010)", "truth": "altered", "overruled": null, "note": "what was changed"}

@@ -1,0 +1,13 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.env
+# raw data: never commit
+data/raw/
+data/tar/
+data/pdfs/
+data/*.db
+data/*.db-*
+*.tar
+*.parquet

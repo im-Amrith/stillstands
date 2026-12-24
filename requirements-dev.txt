@@ -1,0 +1,3 @@
+# Only for scripts/check_ui.py and scripts/screenshots.py (they use the installed Chrome)
+-r requirements.txt
+playwright==1.66.1

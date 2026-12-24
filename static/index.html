@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>StillStands: check the law in your draft</title>
+<meta name="description" content="Checks the Supreme Court cases, quotes and data protection points in an Indian legal draft, with sources.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='5' fill='%23dcebd6'/%3E%3Cpath d='M9 0v32M12 0v32' stroke='%23c4343f' stroke-width='1.2'/%3E%3Cpath d='M16 17l4 4 8-11' fill='none' stroke='%23432c7a' stroke-width='3.4'/%3E%3C/svg%3E">
+<link rel="preload" href="/static/fonts/mukta-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+<a class="skip" href="#right">Skip to findings</a>
+
+<header class="top">
+  <div class="brand">
+    <h1>StillStands</h1>
+    <p>Before you send it, know the law behind it still stands.</p>
+  </div>
+  <button type="button" id="again" class="plain" hidden>New check</button>
+</header>
+
+<section class="strip" id="strip" aria-label="Agents at work" hidden>
+  <ol id="agents"></ol>
+  <p id="run-note"></p>
+</section>
+<p class="sr" id="live" role="status" aria-live="polite"></p>
+
+<nav class="tabs" id="tabs" aria-label="View" hidden>
+  <button type="button" id="tab-draft" aria-pressed="false">Draft</button>
+  <button type="button" id="tab-findings" aria-pressed="true">Findings</button>
+</nav>
+
+<main id="main" class="view-start">
+  <section class="left" id="left" aria-label="Your draft">
+    <form id="form" class="sheet entry" novalidate>
+      <label for="text">Paste a court note, brief or privacy policy</label>
+      <textarea id="text" name="text" rows="14" spellcheck="false" maxlength="100000" aria-describedby="care"></textarea>
+      <p id="form-error" class="error" role="alert" hidden></p>
+      <div class="actions">
+        <button type="submit" class="go" id="submit">Check this draft</button>
+        <label class="file"><input type="file" id="file" accept=".pdf,.txt,.md,application/pdf,text/plain"><span>Choose a PDF or text file</span></label>
+      </div>
+      <p id="care" class="care">The text goes to an AI provider (Groq) for part of the check, so don't use a confidential draft. We don't store it. Limit: 5 MB, 20 pages.</p>
+    </form>
+    <article id="draft" class="sheet paper" hidden></article>
+  </section>
+
+  <section class="right" id="right" tabindex="-1" aria-label="Findings">
+    <div id="start">
+      <h2>Or open a sample</h2>
+      <ul id="samples" class="samples"></ul>
+      <h2>What gets checked</h2>
+      <ul class="what">
+        <li>Is each Supreme Court case in the official reports?</li>
+        <li>Has a later judgment overruled or doubted it?</li>
+        <li>Are quoted words really in the judgment?</li>
+        <li>Does the judgment support what the draft says?</li>
+        <li>For privacy policies: gaps against the Digital Personal Data Protection Act.</li>
+      </ul>
+      <p id="cover" class="small"></p>
+    </div>
+    <div id="report" hidden></div>
+  </section>
+</main>
+
+<footer>
+  <p>StillStands is a checking aid, not legal advice.</p>
+  <p>Judgment data: <a href="https://registry.opendata.aws/indian-supreme-court-judgments/">Indian Supreme Court Judgments</a> by Vanga / Dattam Labs, on AWS Open Data, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. We changed it: we built a case index, read each judgment's list of cited cases, and matched those entries to the index.</p>
+</footer>
+<script src="/static/app.js"></script>
+</body>
+</html>

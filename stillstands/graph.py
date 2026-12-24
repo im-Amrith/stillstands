@@ -92,7 +92,7 @@ def check_authority(state: State) -> dict:
     found = authority.findings(con, checks)
     con.close()
     bad = sum(f.severity == "HIGH" for f in found)
-    _emit("Authority", "done", f"{sum(c.match.status == 'MATCHED' for c in checks)} of {len(checks)} matched, {bad} high", t0)
+    _emit("Authority", "done", f"{sum(c.match.status == 'MATCHED' for c in checks)} of {len(checks)} matched, {bad} flagged" if checks else "no cases to look up", t0)
     return {"checks": checks, "raw": found, "models": {"Authority": "database only"}}
 
 
@@ -149,7 +149,7 @@ def run_challenger(state: State) -> dict:
         notices.append(f"The Challenger ran its code checks only, because {_why(e)}.")
     left = len(state["raw"]) - len(kept)
     weak = sum(f.challenge == "WEAKENED" for f in kept)
-    _emit("Challenger", status, f"{len(kept)} kept, {left} dropped, {weak} weakened", t0)
+    _emit("Challenger", status, f"{_plural(len(kept), 'finding')} kept, {left} dropped, {weak} doubted", t0)
     return {"findings": kept, "notices": notices, "models": models}
 
 

@@ -13,6 +13,7 @@ pytestmark = needs_db
 @pytest.fixture()
 def client():
     web._seen.clear()
+    web._ai.clear()
     return TestClient(web.app)
 
 
@@ -30,7 +31,7 @@ def test_page_and_headers(client):
 
 def test_check_streams_progress_then_report(client):
     out = lines(client.post("/api/check", data={"text": HERO.read_text(encoding="utf-8")}))
-    assert set(out[0]) == {"draft"} and out[-1]["report"]["status_text"] == "Draft, needs review"
+    assert set(out[0]) == {"draft", "limit"} and out[0]["limit"] is None and out[-1]["report"]["status_text"] == "Draft, needs review"
     done = [e["agent"] for e in out[1:-1] if e["status"] != "started"]
     assert set(done) == {"Reader", "Authority", "Quote", "Compliance", "Challenger", "Reporter"}
     d = out[0]["draft"]
@@ -66,6 +67,47 @@ def test_too_many_checks_are_refused(client, monkeypatch):
     monkeypatch.setattr(web, "PER_CLIENT", 1)
     client.post("/api/check", data={"text": "A short draft with no cases in it."})
     assert client.post("/api/check", data={"text": "A short draft with no cases in it."}).status_code == 429
+
+
+def test_ai_limits_say_so_and_the_check_still_works(client, monkeypatch):
+    calls = []
+    monkeypatch.setattr(config, "api_key", lambda: "x")
+    monkeypatch.setattr("stillstands.llm.requests.post", lambda *a, **k: calls.append(1) or (_ for _ in ()).throw(AssertionError("called")))
+    monkeypatch.setattr(web, "AI_PER_VISITOR", 0)
+    out = lines(client.post("/api/check", data={"text": HERO.read_text(encoding="utf-8")}))
+    assert "AI checks for today" in out[0]["limit"] and not calls
+    assert out[-1]["report"]["counts"]["HIGH"] == 1 and any("today's AI checks" in n for n in out[-1]["report"]["notices"])
+    monkeypatch.setattr(web, "AI_PER_VISITOR", 5)
+    monkeypatch.setattr(web, "AI_PER_DAY", 0)
+    assert "free site has used" in lines(client.post("/api/check", data={"text": HERO.read_text(encoding="utf-8")}))[0]["limit"] and not calls
+
+
+def test_ai_limit_counts_per_visitor():
+    web._ai.clear()
+    assert [web._ai_off("a") for _ in range(web.AI_PER_VISITOR + 1)] == [""] * web.AI_PER_VISITOR + ["visitor_limit"]
+    assert web._ai_off("b") == ""
+    web._ai.clear()
+
+
+def test_visitor_address_cannot_be_set_by_hand_off_render(monkeypatch):
+    class R:
+        client = type("C", (), {"host": "10.0.0.1"})
+        headers = {"cf-connecting-ip": "1.2.3.4"}
+    monkeypatch.delenv("RENDER", raising=False)
+    a = web._visitor(R)
+    R.headers = {"cf-connecting-ip": "5.6.7.8"}
+    assert web._visitor(R) == a and "10.0.0.1" not in a
+
+
+def test_health(client, monkeypatch, tmp_path):
+    assert client.get("/health").json() == {"status": "ok"}
+    monkeypatch.setattr(config, "DB_PATH", tmp_path / "none.db")
+    assert client.get("/health").status_code == 503
+
+
+def test_no_queue_leak(client):
+    lines(client.post("/api/check", data={"text": "A short draft with no cases in it."}))
+    assert web._waiting == 0
 
 
 def test_approval_needs_a_name(client):

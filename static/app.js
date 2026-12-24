@@ -304,7 +304,7 @@ async function runCheck(input) {
     const res = await fetch("/api/check", { method: "POST", body: form });
     if (!res.ok) { fail((await res.json()).error); return; }
     const reader = res.body.getReader(), dec = new TextDecoder(), t0 = performance.now();
-    let buf = "", done = false;
+    let buf = "", done = false, limit = null;
     while (!done) {
       const chunk = await reader.read();
       if (run !== state.run) { reader.cancel(); return; }
@@ -314,9 +314,9 @@ async function runCheck(input) {
       buf = lines.pop();
       for (const line of lines.filter(Boolean)) {
         const m = JSON.parse(line);
-        if (m.draft !== undefined) { enterRun(m.draft); state.sample = input.sample || null; }
+        if (m.draft !== undefined) { enterRun(m.draft); state.sample = input.sample || null; limit = m.limit; if (limit) $("run-note").textContent = limit; }
         else if (m.report) {
-          $("run-note").replaceChildren(el("span", {}, `Live result, ${((performance.now() - t0) / 1000).toFixed(1)} seconds.`));
+          $("run-note").replaceChildren(el("span", {}, `Live result, ${((performance.now() - t0) / 1000).toFixed(1)} seconds.${limit ? " " + limit : ""}`));
           finish(m.report);
         } else if (m.error) fail(m.error);
         else agentEvent(m);

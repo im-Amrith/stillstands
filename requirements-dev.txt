@@ -1,3 +1,9 @@
-# Only for scripts/check_ui.py and scripts/screenshots.py (they use the installed Chrome)
 -r requirements.txt
+# building the database
+pyarrow==27.0.0
+pandas==3.1.2
+# tests
+pytest==9.2.0
+httpx==0.29.0
+# scripts/check_ui.py and scripts/screenshots.py (they use the installed Chrome)
 playwright==1.66.1

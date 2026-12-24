@@ -12,7 +12,7 @@ extraction. Row e34 was replaced on 24 Dec 2026 (the original name was too commo
 `python scripts/run_baseline.py`: the same 40 citations, 10 per call, shuffled, given to a plain LLM without our data.
 Writes baseline_results.json. "Unsure" is an allowed answer and is counted separately.
 
-## blind20.jsonl (written by a teammate, run once)
+## blind20.jsonl (supplied by the project owner, run once)
 20 rows written without looking at our matcher or its output. Format: see blind20.example.jsonl.
 - `python scripts/run_blind20.py --check` checks the format only. It never shows what the matcher says.
 - `python scripts/run_blind20.py` scores it ONCE. It refuses if blind20_results.json exists.
@@ -20,7 +20,7 @@ The results file records the commit, whether the code had uncommitted changes, a
 Nothing is changed after the run, and the result is reported as it is.
 
 **Result (run once, 25 Dec 2026, matcher as tagged `eval-freeze`):** made-up or altered accepted **3/8**, 5/8 POSSIBLE, 0/8 not found;
-real cases matched 10/12 (2 POSSIBLE); overruled flagged 3/4; false overruled flags 0/8. The rows were written by the owner, who
+real cases matched 10/12 (2 POSSIBLE); overruled flagged 3/4; false overruled flags 0/8. The rows were supplied by the owner, who
 labelled them real, overruled or fake; "fake" is stored as made_up. No row repeats one of the first 40.
 
 ## overruled_proof.md

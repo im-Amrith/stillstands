@@ -1,12 +1,12 @@
 {
- "saved_at": "2026-12-24T18:40:59+00:00",
- "seconds": 5.1,
+ "saved_at": "2026-12-24T19:06:28+00:00",
+ "seconds": 3.8,
  "events": [
   {
    "agent": "Reader",
    "status": "done",
-   "detail": "2 citations",
-   "seconds": 0.76
+   "detail": "1 citation",
+   "seconds": 0.64
   },
   {
    "agent": "Compliance",
@@ -17,25 +17,25 @@
   {
    "agent": "Authority",
    "status": "done",
-   "detail": "2 of 2 matched, 1 flagged",
-   "seconds": 0.03
+   "detail": "1 of 1 matched, 1 flagged",
+   "seconds": 0.0
   },
   {
    "agent": "Quote",
    "status": "done",
-   "detail": "2 quotes and 2 claims checked",
-   "seconds": 3.36
+   "detail": "0 quotes and 1 claim checked",
+   "seconds": 1.82
   },
   {
    "agent": "Challenger",
    "status": "done",
-   "detail": "6 findings kept, 0 dropped, 1 doubted",
-   "seconds": 0.92
+   "detail": "2 findings kept, 0 dropped, 0 doubted",
+   "seconds": 1.31
   },
   {
    "agent": "Reporter",
    "status": "done",
-   "detail": "6 findings",
+   "detail": "2 findings",
    "seconds": 0.02
   }
  ],
@@ -45,18 +45,16 @@
     "citation": {
      "id": "c1",
      "quote": "P.V. Narasimha Rao v. State (CBI/SPE), (1998) 4 SCC 626",
-     "start": 320,
-     "end": 375,
+     "start": 345,
+     "end": 400,
      "parties": [
       "P.V. Narasimha Rao",
       "State (CBI/SPE)"
      ],
      "year": 1998,
      "reporter_cite": "(1998) 4 SCC 626",
-     "claim": "The Court held that a legislator who takes a bribe and then votes as agreed is immune from criminal prosecution.",
-     "quoted_passages": [
-      "a Member of Parliament shall not be answerable in a court of law for something that has a nexus to his speech or vote in Parliament"
-     ]
+     "claim": "The Court held that a legislator who accepts a bribe and then votes as agreed is protected by Article 105(2) of the Constitution and cannot be prosecuted for taking the bribe.",
+     "quoted_passages": []
     },
     "match": {
      "status": "MATCHED",
@@ -165,66 +163,19 @@
       2026
      ]
     }
-   },
-   {
-    "citation": {
-     "id": "c2",
-     "quote": "State of Kerala v. K. Ajith (2021)",
-     "start": 724,
-     "end": 758,
-     "parties": [
-      "State of Kerala",
-      "K. Ajith"
-     ],
-     "year": 2021,
-     "reporter_cite": null,
-     "claim": "In State of Kerala v. K. Ajith (2021), the Court refused to extend it to the destruction of public property inside the House, observing that \"Privileges and immunities are not gateways to claim exemptions from the general law of the land\".",
-     "quoted_passages": [
-      "Privileges and immunities are not gateways to claim exemptions from the general law of the land"
-     ]
-    },
-    "match": {
-     "status": "MATCHED",
-     "case_id": "2021_6_774_849",
-     "candidates": [],
-     "reason": "both parties and year agree",
-     "how": "names",
-     "cited_in": []
-    },
-    "case_title": "THE STATE OF KERALA versus K. AJITH & ORS. [2021] 6 S.C.R. 774",
-    "treatment": {
-     "status": "NONE_FOUND",
-     "summary": "No negative treatment found in the years we cover (2018-2026; 2026 partial).",
-     "overruling_case": null,
-     "evidence": [],
-     "years_covered": [
-      2018,
-      2019,
-      2020,
-      2021,
-      2022,
-      2023,
-      2024,
-      2025,
-      2026
-     ],
-     "partial_years": [
-      2026
-     ]
-    }
    }
   ],
   "notices": [
    "DPDP check skipped: this does not look like a privacy policy or a draft about handling personal data."
   ],
   "counts": {
-   "citations": 2,
-   "MATCHED": 2,
+   "citations": 1,
+   "MATCHED": 1,
    "POSSIBLE": 0,
    "NOT_FOUND": 0,
    "HIGH": 1,
    "CHECK": 0,
-   "INFO": 5
+   "INFO": 1
   },
   "findings": [
    {
@@ -233,8 +184,8 @@
     "severity": "HIGH",
     "title": "Noted as overruled on this aspect",
     "quote": "P.V. Narasimha Rao v. State (CBI/SPE), (1998) 4 SCC 626",
-    "start": 320,
-    "end": 375,
+    "start": 345,
+    "end": 400,
     "citation_id": "c1",
     "basis": "database",
     "source": "SITA SOREN versus UNION OF INDIA (2024), PDF p. 121",
@@ -242,90 +193,22 @@
     "source_text": "In the course of this judgment, while analysing the reasoning of the majority and minority in PV Narasimha Rao (supra) we have independently adjudicated on all the aspects of the controversy namely, whether by virtue of Articles 105 and 194 of the Constitution a Member of Parliament or the Legislative Assembly, as the case may be, can claim immunity from prosecution on a charge of bribery in a criminal court. We disagree with and overrule the judgment of the majority on this aspect.\n*PV Narasimha Rao v. State (CBI/SPE), [1998] 2 SCR 870 : (1998) 4 SCC 626 – overruled.",
     "source_url": "https://indian-supreme-court-judgments.s3.amazonaws.com/data/pdf/year=2024/english/2024_3_462_584_EN.pdf#page=121",
     "challenge": "UPHELD",
-    "challenge_reason": "The source text explicitly states that the court disagrees with and overrules the judgment of the majority in P.V. Narasimha Rao on the specific aspect of immunity from prosecution for bribery."
+    "challenge_reason": "The source explicitly states that the judgment of PV Narasimha Rao is overruled."
    },
    {
     "id": "c1-claim",
     "agent": "Quote",
     "severity": "INFO",
     "title": "Claim not confirmed by the passages we compared",
-    "quote": "The Court held that a legislator who takes a bribe and then votes as agreed is immune from criminal prosecution.",
-    "start": 377,
-    "end": 489,
+    "quote": "The Court held that a legislator who accepts a bribe and then votes as agreed is protected by Article 105(2) of the Constitution and cannot be prosecuted for taking the bribe.",
+    "start": 402,
+    "end": 577,
     "citation_id": "c1",
     "basis": "llm",
     "source": "P.V. NARASIMHA RAO ETC. ETC. versus STATE (CBL/SPE) ETC. ETC. [1998] 2 S.C.R. 870",
     "reason": "The passages we compared do not settle this. (An AI compared 4 passages, not the whole judgment.)",
     "source_text": null,
     "source_url": "https://indian-supreme-court-judgments.s3.amazonaws.com/data/pdf/year=1998/english/1998_2_870_1015_EN.pdf#page=1",
-    "challenge": null,
-    "challenge_reason": null
-   },
-   {
-    "id": "c1-quote1",
-    "agent": "Quote",
-    "severity": "INFO",
-    "title": "Quote found in the judgment",
-    "quote": "a Member of Parliament shall not be answerable in a court of law for something that has a nexus to his speech or vote in Parliament",
-    "start": 521,
-    "end": 652,
-    "citation_id": "c1",
-    "basis": "text",
-    "source": "P.V. NARASIMHA RAO ETC. ETC. versus STATE (CBL/SPE) ETC. ETC. [1998] 2 S.C.R. 870, PDF p. 39",
-    "reason": "Every quoted word matches the judgment's text.",
-    "source_text": "a Member of Parliament shall not be answerable in a court of law for something that has a nexus to his speech or vote in D Parliament",
-    "source_url": "https://indian-supreme-court-judgments.s3.amazonaws.com/data/pdf/year=1998/english/1998_2_870_1015_EN.pdf#page=39",
-    "challenge": null,
-    "challenge_reason": null
-   },
-   {
-    "id": "c2-claim",
-    "agent": "Quote",
-    "severity": "INFO",
-    "title": "A passage in the judgment supports this claim",
-    "quote": "In State of Kerala v. K. Ajith (2021), the Court refused to extend it to the destruction of public property inside the House, observing that \"Privileges and immunities are not gateways to claim exemptions from the general law of the land\".",
-    "start": 721,
-    "end": 960,
-    "citation_id": "c2",
-    "basis": "llm",
-    "source": "THE STATE OF KERALA versus K. AJITH & ORS. [2021] 6 S.C.R. 774, PDF p. 60",
-    "reason": "The passage directly contains the quoted observation rejecting immunity for destruction of public property. (An AI compared 4 passages, not the whole judgment.)",
-    "source_text": "We miss the wood for the trees if we focus on rights without the corresponding duties cast upon elected public representatives. 56. Privileges and immunities are not gateways to claim exemptions from the general law of the land, particularly as in this case, the criminal law which governs the action of every citizen.",
-    "source_url": "https://indian-supreme-court-judgments.s3.amazonaws.com/data/pdf/year=2021/english/2021_6_774_849_EN.pdf#page=60",
-    "challenge": "WEAKENED",
-    "challenge_reason": "The source text contains the exact quoted phrase but does not mention the destruction of public property or the specific context of the House, so the finding adds details not present in the provided source."
-   },
-   {
-    "id": "c2-treatment",
-    "agent": "Authority",
-    "severity": "INFO",
-    "title": "No negative treatment found in the years we cover",
-    "quote": "State of Kerala v. K. Ajith (2021)",
-    "start": 724,
-    "end": 758,
-    "citation_id": "c2",
-    "basis": "database",
-    "source": "Case lists of the years we cover",
-    "reason": "Matched to THE STATE OF KERALA versus K. AJITH & ORS. [2021] 6 S.C.R. 774. No negative treatment found in the years we cover (2018-2026; 2026 partial).",
-    "source_text": null,
-    "source_url": null,
-    "challenge": null,
-    "challenge_reason": null
-   },
-   {
-    "id": "c2-quote1",
-    "agent": "Quote",
-    "severity": "INFO",
-    "title": "Quote found in the judgment",
-    "quote": "Privileges and immunities are not gateways to claim exemptions from the general law of the land",
-    "start": 863,
-    "end": 958,
-    "citation_id": "c2",
-    "basis": "text",
-    "source": "THE STATE OF KERALA versus K. AJITH & ORS. [2021] 6 S.C.R. 774, PDF p. 60",
-    "reason": "Every quoted word matches the judgment's text.",
-    "source_text": "Privileges and immunities are not gateways to claim exemptions from the general law of the land",
-    "source_url": "https://indian-supreme-court-judgments.s3.amazonaws.com/data/pdf/year=2021/english/2021_6_774_849_EN.pdf#page=60",
     "challenge": null,
     "challenge_reason": null
    }
@@ -344,7 +227,7 @@
    "Authority": "database only",
    "Compliance": "skipped",
    "Quote": "text match + openai/gpt-oss-120b",
-   "Challenger": "qwen/qwen3.8-27b",
+   "Challenger": "openai/gpt-oss-20b",
    "Reporter": "template"
   },
   "approved_by": null,

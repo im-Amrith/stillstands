@@ -37,7 +37,20 @@ USER_TEXT = {
     "budget": "our daily LLM call limit was reached", "too_long": "the text was too long for one call",
     "timeout": "the LLM did not answer in time", "error": "the LLM returned an error",
     "bad_output": "the LLM's answer could not be used",
+    "visitor_limit": "you have used today's AI checks", "site_limit": "this site has used today's AI checks",
 }
+
+
+# What the provider says is left today, per model: (requests left, when to look again). Our own count is a file, and a free
+# host wipes files when it restarts, so this is what really protects the quota.
+KEEP_FREE = 5
+_left: dict[str, tuple[int, float]] = {}
+
+
+def _note_left(model: str, headers) -> None:
+    n = str(headers.get("x-ratelimit-remaining-requests", ""))
+    if n.isdigit():
+        _left[model] = (int(n), time.time() + 1800)
 
 
 def est_tokens(text: str) -> int:
@@ -115,11 +128,16 @@ class LLM:
     """Pass `transport` in tests: a function(payload) -> response dict. No network is used then."""
     transport: Any = None
     use_cache: bool = True
+    off: str = ""                                        # a USER_TEXT kind: run this report without AI, and say why
     calls: list[dict] = field(default_factory=list)      # calls made by this object (one report)
 
     @property
     def available(self) -> bool:
-        return bool(self.transport or config.api_key())
+        return not self.off and bool(self.transport or config.api_key())
+
+    @property
+    def why_off(self) -> str:
+        return self.off or "no_key"
 
     # -- ledger --
     def _ledger(self):
@@ -146,6 +164,8 @@ class LLM:
         model = payload["model"]
         if self.transport is None and self.used_today(model) >= config.LLM_DAILY_CAP:
             raise LLMUnavailable("budget", model)
+        if self.transport is None and _left.get(model, (99, 0))[0] <= KEEP_FREE and time.time() < _left[model][1]:
+            raise LLMUnavailable("budget", model)
         t0 = time.time()
         if self.transport is not None:
             data = self.transport(payload)
@@ -163,6 +183,7 @@ class LLM:
         usage = r.json().get("usage", {}) if r.ok else {}
         self._log(agent=agent, model=model, status=r.status_code, seconds=round(time.time() - t0, 2),
                   tokens_in=usage.get("prompt_tokens"), tokens_out=usage.get("completion_tokens"))
+        _note_left(model, r.headers)
         if r.status_code == 429:
             err = LLMUnavailable("rate_limit", model)
             try:
@@ -183,7 +204,7 @@ class LLM:
     def ask(self, agent: str, model: str, prompt_version: str, system: str, user: str,
             out: type[T], draft: str, max_out: int = 1500) -> T:
         if not self.available:
-            raise LLMUnavailable("no_key")
+            raise LLMUnavailable(self.why_off)
         schema = strict_schema(out)
         need = est_tokens(system + user + json.dumps(schema)) + max_out
         if need > config.CALL_TOKEN_LIMIT:

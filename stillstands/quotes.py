@@ -106,7 +106,7 @@ def check_claims(con: sqlite3.Connection, draft: str, checks: list[CitationCheck
     if llm.available:
         prefetch(con, [ck.match.case_id for ck in picked])
     else:
-        raise LLMUnavailable("no_key")
+        raise LLMUnavailable(llm.why_off)
     k = 4 if len(picked) <= 3 else 3 if len(picked) == 4 else 2
     for ck in picked:
         c = ck.citation

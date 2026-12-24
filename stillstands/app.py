@@ -4,9 +4,13 @@ Run:  uvicorn stillstands.app:app --port 8000
 """
 from __future__ import annotations
 
+import hashlib
+import ipaddress
 import json
+import os
 import queue
 import re
+import secrets
 import sqlite3
 import threading
 import time
@@ -29,10 +33,16 @@ SAMPLE_INFO = {
     "2_mixed": ("Property note, three things wrong", "One real case, one we cannot find, and one quote with a word missing."),
     "3_privacy_policy": ("Privacy policy, made-up company", "A short policy with gaps against India's data protection law."),
 }
-RUNS = threading.Semaphore(3)                # checks at the same time
-PER_CLIENT, WINDOW = 12, 600                 # checks per address in ten minutes
+RUNS = threading.Semaphore(1)                # one check at a time: the free host has 512 MB
+MAX_WAITING = 4
+PER_CLIENT, WINDOW = 12, 600                 # checks of any kind per visitor in ten minutes
+AI_PER_VISITOR = int(os.getenv("AI_CHECKS_PER_VISITOR") or 5)      # checks that use AI, per visitor in 24 hours
+AI_PER_DAY = int(os.getenv("AI_CHECKS_PER_DAY") or 25)             # ... and for the whole site
 _seen: dict[str, deque] = defaultdict(deque)
+_ai: dict[str, deque] = defaultdict(deque)   # "" is the whole site
+_waiting = 0
 _lock = threading.Lock()
+_salt = secrets.token_bytes(16)              # addresses are only kept as a hash that dies with the process
 
 app = FastAPI(title="StillStands", docs_url=None, redoc_url=None, openapi_url=None)
 
@@ -56,6 +66,42 @@ def _error(text: str, code: int = 400) -> JSONResponse:
     return JSONResponse({"error": text}, status_code=code)
 
 
+def _visitor(request: Request) -> str:
+    """A hash of the visitor's address. Render's edge sets cf-connecting-ip itself; elsewhere we use the connection."""
+    ip = (request.headers.get("cf-connecting-ip") if os.getenv("RENDER") else None) or (request.client.host if request.client else "?")
+    try:
+        a = ipaddress.ip_address(ip)
+        if a.version == 6:                   # one home has a whole /64
+            ip = str(ipaddress.ip_network(f"{a}/64", strict=False))
+    except ValueError:
+        pass
+    return hashlib.sha256(_salt + ip.encode()).hexdigest()
+
+
+def _ai_off(client: str) -> str:
+    """'' if this check may use AI (and count it), else why not."""
+    now = time.time()
+    with _lock:
+        for k in (client, ""):
+            while _ai[k] and now - _ai[k][0] > 86400:
+                _ai[k].popleft()
+        if len(_ai[client]) >= AI_PER_VISITOR:
+            return "visitor_limit"
+        if len(_ai[""]) >= AI_PER_DAY:
+            return "site_limit"
+        _ai[client].append(now)
+        _ai[""].append(now)
+        return ""
+
+
+LIMIT_TEXT = {
+    "visitor_limit": f"You have used your {AI_PER_VISITOR} AI checks for today. This check uses the database and text matching only. "
+                     "The saved samples still show full results.",
+    "site_limit": "This free site has used its AI checks for today. This check uses the database and text matching only. "
+                  "The saved samples still show full results.",
+}
+
+
 def _allowed(client: str) -> bool:
     now = time.time()
     with _lock:
@@ -74,6 +120,18 @@ def _allowed(client: str) -> bool:
 @app.get("/")
 def home() -> FileResponse:
     return FileResponse(STATIC / "index.html", headers={"Cache-Control": "no-cache"})
+
+
+@app.api_route("/health", methods=["GET", "HEAD"])
+def health():
+    """For the host. Reads one row, so it also fails if the database is missing."""
+    try:
+        con = sqlite3.connect(f"file:{config.DB_PATH.as_posix()}?mode=ro", uri=True)
+        ok = con.execute("SELECT 1 FROM cases LIMIT 1").fetchone()
+        con.close()
+    except sqlite3.Error:
+        ok = None
+    return JSONResponse({"status": "ok" if ok else "database missing"}, status_code=200 if ok else 503)
 
 
 @app.get("/api/start")
@@ -105,7 +163,10 @@ def _lines(draft: str, llm: LLM) -> Iterator[str]:
     out: queue.Queue = queue.Queue()
 
     def work() -> None:
+        global _waiting
         with RUNS:
+            with _lock:
+                _waiting -= 1
             try:
                 for item in stream(draft, llm):
                     out.put(item if isinstance(item, dict) else {"report": item.model_dump(mode="json")})
@@ -114,15 +175,20 @@ def _lines(draft: str, llm: LLM) -> Iterator[str]:
                 out.put({"error": "Something went wrong on our side and the check stopped. Try again."})
         out.put(None)
 
-    yield json.dumps({"draft": draft}) + "\n"
-    threading.Thread(target=work, daemon=True).start()
-    while (item := out.get()) is not None:
-        yield json.dumps(item, ensure_ascii=False) + "\n"
+    def lines() -> Iterator[str]:
+        yield json.dumps({"draft": draft, "limit": LIMIT_TEXT.get(llm.off)}) + "\n"
+        while (item := out.get()) is not None:
+            yield json.dumps(item, ensure_ascii=False) + "\n"
+
+    threading.Thread(target=work, daemon=True).start()      # started here, so a visitor who leaves early still frees the queue
+    return lines()
 
 
 @app.post("/api/check")
 def check(request: Request, text: str = Form(""), sample: str = Form(""), file: UploadFile | None = File(None)):
-    if not _allowed(request.client.host if request.client else "?"):
+    global _waiting
+    who = _visitor(request)
+    if not _allowed(who):
         return _error("You have run many checks in a short time. Wait ten minutes, or open a saved sample.", 429)
     try:
         if sample:
@@ -135,8 +201,12 @@ def check(request: Request, text: str = Form(""), sample: str = Form(""), file: 
             draft = load.check_text(text)
     except load.BadUpload as e:
         return _error(str(e))
+    with _lock:
+        if _waiting >= MAX_WAITING:
+            return _error("Several checks are waiting already. Try again in a minute, or open a saved sample.", 503)
+        _waiting += 1
     # A sample is run live on request, so it must not come from the cache.
-    return StreamingResponse(_lines(draft, LLM(use_cache=not sample)), media_type="application/x-ndjson",
+    return StreamingResponse(_lines(draft, LLM(use_cache=not sample, off=_ai_off(who) if LLM().available else "")), media_type="application/x-ndjson",
                              headers={"X-Accel-Buffering": "no"})
 
 

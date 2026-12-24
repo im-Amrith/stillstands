@@ -1,0 +1,11 @@
+*
+!requirements.txt
+!data/law.db
+!data/law.db.sha256
+!data/dpdp_*
+!data/sample_pdfs
+!samples
+!static
+!scripts/fetch_db.py
+!stillstands
+**/__pycache__

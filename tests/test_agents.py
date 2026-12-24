@@ -17,6 +17,7 @@ from stillstands.reader import ReadOut, attach_quotes, default_claims, find_cita
 
 ROOT = Path(__file__).parent.parent
 HERO, MIXED = (ROOT / "samples" / f for f in ("1_overruled.txt", "2_mixed.txt"))
+TWO_CASES = ROOT / "tests" / "samples" / "two_cases.txt"
 INJECT = ROOT / "tests" / "samples" / "injection.txt"
 needs_db = pytest.mark.skipif(not (ROOT / "data" / "law.db").exists(), reason="data/law.db not built")
 
@@ -200,6 +201,16 @@ def test_daily_cap_and_call_size(monkeypatch, tmp_path):
     assert e.value.kind == "too_long"
 
 
+def test_the_providers_own_count_stops_us(monkeypatch, tmp_path):
+    from stillstands import llm as mod
+    _net(monkeypatch, tmp_path, [])
+    monkeypatch.setattr(mod, "_left", {})
+    mod._note_left("m", {"x-ratelimit-remaining-requests": "3"})
+    with pytest.raises(LLMUnavailable) as e:
+        LLM().ask("Reader", "m", "v", "s", "u", ReadOut, draft="d")
+    assert e.value.kind == "budget"
+
+
 # --- full runs ----------------------------------------------------------------------------
 @needs_db
 @pytest.mark.parametrize("llm", [None, "mock"])
@@ -261,7 +272,7 @@ def test_long_text_is_cut_for_the_llm_only_and_the_user_is_told():
 
 @needs_db
 def test_reader_llm_can_add_but_not_invent_or_remove():
-    draft = HERO.read_text(encoding="utf-8")
+    draft = TWO_CASES.read_text(encoding="utf-8")
     r = run(draft, fake(reader=[{"case_text": "Nowhere v. Nobody (2001) 1 SCC 1", "claim": "x"}]))
     assert [c.citation.parties[0] for c in r.citations] == ["P.V. Narasimha Rao", "State of Kerala"]
 
@@ -282,7 +293,7 @@ def test_progress_events_arrive_in_order():
 
 @needs_db
 def test_quotes_are_exact_substrings():
-    for p in (HERO, MIXED, INJECT):
+    for p in (HERO, TWO_CASES, MIXED, INJECT):
         d = p.read_text(encoding="utf-8")
         assert all(d[f.start:f.end] == f.quote for f in run(d, fake()).findings)
 

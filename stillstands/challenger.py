@@ -103,7 +103,7 @@ def challenge(draft: str, findings: list[Finding], llm: LLM, context: dict[str, 
             out = llm.ask("Challenger", model, VERSION, SYSTEM, user, ChallengeOut, draft=draft, max_out=1500)
             break
         except LLMUnavailable as e:
-            if e.kind in ("no_key", "too_long"):
+            if e.kind in ("no_key", "too_long", "visitor_limit", "site_limit"):
                 raise
             last = e
     else:

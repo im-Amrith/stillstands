@@ -18,3 +18,11 @@ Writes baseline_results.json. "Unsure" is an allowed answer and is counted separ
 - `python scripts/run_blind20.py` scores it ONCE. It refuses if blind20_results.json exists.
 The results file records the commit, whether the code had uncommitted changes, and hashes of the rows and the matcher.
 Nothing is changed after the run, and the result is reported as it is.
+
+**Result (run once, 25 Dec 2026, matcher as tagged `eval-freeze`):** made-up or altered accepted **3/8**, 5/8 POSSIBLE, 0/8 not found;
+real cases matched 10/12 (2 POSSIBLE); overruled flagged 3/4; false overruled flags 0/8. The rows were written by the owner, who
+labelled them real, overruled or fake; "fake" is stored as made_up. No row repeats one of the first 40.
+
+## overruled_proof.md
+The sentence, page and link behind each of e16-e25, for the owner to check. e24 is not proved: its label comes from a dissent.
+So do not quote "10/10 overruled" from the 40-row set until the owner has decided on e24.

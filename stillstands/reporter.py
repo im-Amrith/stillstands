@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import sqlite3
 
+from .challenger import review_line
 from .contracts import CitationCheck, Finding, Report
 from .treatment import _years, years_text
 
@@ -45,8 +46,7 @@ def to_text(r: Report) -> str:
                 L += [f"  Source text: “{line}”" for line in f.source_text.split("\n")]
             if f.source_url:
                 L.append(f"  Link: {f.source_url}")
-            L.append(f"  Challenger: {f.challenge.lower() if f.challenge else 'not reviewed'}"
-                     + (f". {f.challenge_reason}" if f.challenge_reason else ""))
+            L.append(f"  Challenger: {review_line(f)}")
     v = r.coverage
     L += ["", f"Coverage: {v['cases_in_index']:,} cases, {v['index_years']}. Later treatment read from {v['treatment_years']}.",
           "Models: " + "; ".join(f"{k}: {m}" for k, m in r.models.items()), DISCLAIMER]

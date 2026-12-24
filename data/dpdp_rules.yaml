@@ -1,0 +1,138 @@
+# DPDP duties we check a privacy policy against.
+# `extract` is copied word for word from the official text in data/sources/ (Act PDF, or the Rules with the
+# corrigendum applied). tests/test_compliance.py checks every extract, page and start date against those files.
+# `check`, `gap` and `words` are ours, in plain English. They are not legal text.
+# kind: must_say = the law asks for this in the notice or on the website or app.
+#       duty     = a duty on the business. The policy need not spell it out, so silence is only a prompt.
+- id: notice-data
+  topic: What is collected and why
+  section: Section 5(1)(i)
+  source: act
+  page: 7
+  extract: "the personal data and the purpose for which the same is proposed to be processed;"
+  check: "Does the policy say which personal data is collected, and the purpose it is used for?"
+  gap: "The data collected or its purpose is not stated"
+  kind: must_say
+  starts: "2027-05"
+  words: ["we collect", "information we collect", "data we collect", "we use (?:your|the|it|this)", "purpose"]
+- id: notice-itemised
+  topic: The list of personal data
+  section: Rule 3(b)(i)
+  source: rules
+  page: 24
+  extract: "an itemised description of such personal data;"
+  check: "Is the personal data listed item by item, instead of in vague terms such as 'and other information'?"
+  gap: "The personal data is not itemised"
+  kind: must_say
+  starts: "2027-05"
+  words: ["name", "e-?mail", "phone", "address"]
+- id: consent
+  topic: How consent is taken
+  section: Section 6(1)
+  source: act
+  page: 8
+  extract: "The consent given by the Data Principal shall be free, specific, informed, unconditional and unambiguous with a clear affirmative action"
+  check: "Does consent come from a clear action by the person, not from just using or visiting the site, and not bundled as a condition?"
+  gap: "No clear consent step"
+  kind: must_say
+  starts: "2027-05"
+  words: ["consent", "agree"]
+- id: withdraw
+  topic: Withdrawing consent
+  section: Section 6(4)
+  source: act
+  page: 9
+  extract: "shall have the right to withdraw her consent at any time, with the ease of doing so being comparable to the ease with which such consent was given."
+  check: "Can people withdraw consent, as easily as they gave it?"
+  gap: "No way to withdraw consent"
+  kind: must_say
+  starts: "2027-05"
+  words: ["withdraw", "revoke", "opt[- ]?out"]
+- id: rights
+  topic: Access, correction and erasure requests
+  section: Rule 14(1)(a)
+  source: rules
+  page: 30
+  extract: "the details of the means using which a Data Principal may make a request for the exercise of such rights;"
+  check: "Does the policy say how to ask for access, correction or erasure of personal data?"
+  gap: "No way to ask for access, correction or erasure"
+  kind: must_say
+  starts: "2027-05"
+  words: ["correct(?:ion)?", "access (?:to )?your", "erasure", "your rights", "request (?:a copy|deletion)"]
+- id: grievance
+  topic: The grievance process
+  section: Rule 14(3)
+  source: rules
+  page: 30
+  extract: "within a reasonable period not exceeding ninety days under its grievance redressal system for responding to the grievances of Data Principals"
+  check: "Does the policy give a grievance process, with a response time of no more than ninety days?"
+  gap: "No grievance process with a response time"
+  kind: must_say
+  starts: "2027-05"
+  words: ["grievance", "complain", "redress"]
+- id: board
+  topic: Complaints to the Data Protection Board
+  section: Section 5(1)(iii)
+  source: act
+  page: 7
+  extract: "the manner in which the Data Principal may make a complaint to the Board"
+  check: "Does the policy say how to complain to the Data Protection Board of India?"
+  gap: "Nothing on complaints to the Data Protection Board"
+  kind: must_say
+  starts: "2027-05"
+  words: ["data protection board", "the board"]
+- id: contact
+  topic: A contact for questions
+  section: Rule 9
+  source: rules
+  page: 27
+  extract: "prominently publish on its website or app, and mention in every response to a communication for the exercise of the rights of a Data Principal under the Act, the business contact information of the Data Protection Officer, if applicable, or a person who is able to answer"
+  check: "Does the policy give contact details of a person or office that can answer questions about personal data? An email address or phone number for such questions is enough."
+  gap: "No contact for questions about personal data"
+  kind: must_say
+  starts: "2027-05"
+  words: ["contact us", "data protection officer", "privacy officer", "[\\w.]+@[\\w.]+"]
+- id: security
+  topic: Security safeguards
+  section: Section 8(5)
+  source: act
+  page: 11
+  extract: "by taking reasonable security safeguards to prevent personal data breach."
+  check: "Does the policy say anything that rules out responsibility for security, or that is at odds with reasonable safeguards?"
+  gap: "Security safeguards are not mentioned"
+  kind: duty
+  starts: "2027-05"
+  words: ["secur", "encrypt", "safeguard", "protect"]
+- id: breach
+  topic: Telling people about a breach
+  section: Section 8(6)
+  source: act
+  page: 11
+  extract: "In the event of a personal data breach, the Data Fiduciary shall give the Board and each affected Data Principal, intimation of such breach"
+  check: "Does the policy say people will be told about a breach, or does it say something at odds with that?"
+  gap: "Breach notices are not mentioned"
+  kind: duty
+  starts: "2027-05"
+  words: ["breach", "incident"]
+- id: erasure
+  topic: When personal data is erased
+  section: Section 8(7)(a)
+  source: act
+  page: 11
+  extract: "erase personal data, upon the Data Principal withdrawing her consent or as soon as it is reasonable to assume that the specified purpose is no longer being served, whichever is earlier;"
+  check: "Is personal data erased once the purpose is over or consent is withdrawn, instead of kept without limit?"
+  gap: "Nothing on when personal data is erased"
+  kind: duty
+  starts: "2027-05"
+  words: ["retain", "retention", "eras", "delet", "keep your", "as long as"]
+- id: children
+  topic: Tracking children, or advertising to them
+  section: Section 9(3)
+  source: act
+  page: 12
+  extract: "A Data Fiduciary shall not undertake tracking or behavioural monitoring of children or targeted advertising directed at children."
+  check: "If children may use the service, does the policy allow tracking of children or advertising aimed at them? If nothing in the policy points to children, answer NOT_APPLICABLE."
+  gap: "Nothing on children's data"
+  kind: duty
+  starts: "2027-05"
+  words: ["child", "minor", "parent", "under (?:the age of )?18", "student", "school"]

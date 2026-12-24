@@ -8,7 +8,7 @@ from pathlib import Path
 import pytest
 
 from stillstands import config, judgment
-from stillstands.challenger import challenge, recheck
+from stillstands.challenger import challenge, recheck, review_line
 from stillstands.contracts import Finding
 from stillstands.graph import run, stream
 from stillstands.judgment import find_quote
@@ -122,6 +122,12 @@ def test_llm_cannot_reject_database_or_text_findings():
 def test_finding_whose_quote_is_not_in_the_draft_is_dropped():
     kept, dropped = recheck("A v. B", [_f("database"), _f("text", quote="not there")], [])
     assert len(kept) == 1 and dropped == 1
+
+
+def test_not_found_results_are_not_sent_to_the_challenger():
+    f = _f("database").model_copy(update={"source_text": None})
+    kept, model, _ = challenge("A v. B", [f], fake())
+    assert model == "" and kept[0].challenge is None and review_line(kept[0]) == "Database result, not reviewed by AI"
 
 
 # --- LLM client ---------------------------------------------------------------------------
@@ -286,9 +292,44 @@ def test_empty_draft():
         assert run("", LLM()).findings == []
 
 
+PDFS = ROOT / "data" / "sample_pdfs"
+VINEETA = str(PDFS / "2020" / "2020_10_135_237_EN.pdf")
+FATHER = "a daughter can claim a share only if her father was alive when the amendment came into force"
+
+
 def test_minority_passages_in_the_headnote_are_marked():
-    p = str(ROOT / "data" / "sample_pdfs" / "1998" / "1998_2_870_1015_EN.pdf")
-    page = lambda n: re.sub(r"\s+", " ", judgment.pages_of(p)[n - 1]).strip()
-    assert judgment.voice(p, 3, page(3)[:850]) == "majority"
-    assert judgment.voice(p, 6, page(6)[:850]) == "minority"
-    assert judgment.voice(p, 60, page(60)[:850]) is None
+    p = str(PDFS / "1998" / "1998_2_870_1015_EN.pdf")
+    ps = judgment.passages_for(p, "a member who accepts a bribe does not enjoy immunity under Article 105(2)", k=600)
+    assert {x.view for x in ps if x.page < 8} >= {"majority", "minority"}
+    assert {x.view for x in ps if x.page > 20} == {"separate opinion"}
+    top = judgment.passages_for(p, "a legislator who takes a bribe and then votes as agreed is immune from criminal prosecution", k=4)
+    assert top[0].view == "majority"
+
+
+def test_the_courts_own_answer_comes_first():
+    ps = judgment.passages_for(VINEETA, FATHER, k=4)
+    assert ps[0].role == "answer" and "it is not necessary that father coparcener should be living" in ps[0].text
+    assert 17 not in [p.page for p in ps]          # p. 17 retells Danamma
+
+
+def test_supporting_words_must_be_the_courts_own_voice():
+    ans = judgment.passages_for(VINEETA, FATHER, k=1)[0]
+    page, text = judgment.own_words(ans, judgment.words("it is not necessary that father coparcener should be living"))
+    assert page == 102 and text.endswith("09.09.2005.")
+    s = [judgment.Sentence(17, "In Danamma (supra), this Court held that the daughters were entitled."),
+         judgment.Sentence(17, "The father had died in 2001 before the amendment.")]
+    other = judgment.Passage(17, " ".join(x.text for x in s), s, "other_case")
+    assert judgment.own_words(other, judgment.words("The father had died in 2001")) is None
+
+
+@pytest.mark.parametrize("pdf", sorted(PDFS.glob("*/*.pdf")), ids=lambda p: p.stem)
+def test_passages_are_whole_sentences_without_page_headers(pdf):
+    for claim in (FATHER, "a member who takes a bribe has immunity from prosecution"):
+        for p in judgment.passages_for(str(pdf), claim, k=4):
+            assert not re.search(r"SUPREME COURT REPORTS|\d S\.C\.R\.\s*(?!\d)$", p.text)
+            assert re.match(r"[A-Z0-9“\"‘'(\[]", p.text), p.text[:60]
+
+
+def test_split_sentences():
+    assert judgment.split_sentences("We rely on Ram v. Shyam and Art. 14. It has ef. 9. The Court held so. (ii) Next.") == [
+        "We rely on Ram v. Shyam and Art. 14.", "It has ef.", "9. The Court held so.", "(ii) Next."]

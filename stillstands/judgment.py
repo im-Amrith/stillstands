@@ -69,7 +69,14 @@ def _get(case_id: str, year: int, download: bool = True) -> tuple[Path, str]:
 
 
 _HEADER = re.compile(r"^\s*(?:[A-H]|\d{1,4}|.*S\.\s?C\.\s?R\..*|.*SUPREME COURT REPORTS.*|Digital Supreme Court Reports|"
-                     r"\[[A-Z. ]+J\.?\]|[A-Z][A-Z .,&()/'-]+\sv\.?\s[A-Z][A-Z .,&()/'-]+)\s*$")
+                     r"\[[A-Z., ]+JJ?\.?,?\]|[A-Z][A-Z .,&()/'-]+\sv\.?\s[A-Z][A-Z .,&()/'-]+)\s*$")
+
+
+def _running_head(line: str) -> bool:
+    """'P.V. NARASIMHA RAO v. STATE (CBl/SPEl [BHARUCHA, J.]': mostly capitals, with a 'v.' or a judge's name."""
+    letters = [c for c in line if c.isalpha()]
+    return bool(letters) and sum(c.isupper() for c in letters) / len(letters) > 0.7 \
+        and bool(re.search(r"\sv\.?\s|J\.?\s*\]", line))
 
 
 @lru_cache(maxsize=8)
@@ -80,9 +87,11 @@ def pages_of(path: str) -> tuple[str, ...]:
     out = []
     with pymupdf.open(path) as d:
         for page in d:
-            lines = page.get_text().splitlines()
+            lines = [l for l in page.get_text().splitlines() if len(l.strip()) > 1]      # blank lines and margin letters (A-H)
+            def edge(i: int) -> bool:
+                return i < 6 or i > len(lines) - 6
             keep = [l for i, l in enumerate(lines)
-                    if not (_HEADER.match(l) and (i < 6 or i > len(lines) - 4 or len(l.strip()) == 1))]
+                    if not (_HEADER.match(l) and edge(i) or edge(i) and _running_head(l))]
             out.append("\n".join(keep))
     if sum(map(len, out)) < 500:
         raise NoText("the judgment PDF has no readable text")
@@ -215,27 +224,102 @@ def find_quote(path: str, quote: str) -> QuoteHit:
     return QuoteHit("SCAN_NOISE" if all(r[4] or not r[3] for r in res) else "ALTERED", page, passage, changes)
 
 
+# --- whole sentences, and whose voice they are --------------------------------------------------
+_ABBREV = (r"(?<!\bv)(?<!\bvs)(?<!\bNo)(?<!\bNos)(?<!\bOrs)(?<!\bAnr)(?<!\bDr)(?<!\bMr)(?<!\bMrs)(?<!\bMs)(?<!\bSh)(?<!\bSmt)"
+           r"(?<!\bs)(?<!\bss)(?<!\bArt)(?<!\bArts)(?<!\bpara)(?<!\bparas)(?<!\bp)(?<!\bpp)(?<!\bSec)(?<!\bcl)(?<!\bLtd)(?<!\bCo)"
+           r"(?<!\bPvt)(?<!\bSt)(?<!\bviz)(?<!\bi\.e)(?<!\be\.g)(?<!\bAnd)(?<!\bed)(?<!\bVol)(?<!\bSupp)(?<!\bAIR)(?<!\b[A-Z])")
+_SENT = re.compile(_ABBREV + r"[.?!][”\"’)\]]*\s+(?=[A-Z“\"‘(\[]|\d{1,3}(?:\.\d{1,2})*\.?\s+[A-Z“(])")
+_NUMBER_ONLY = re.compile(r"^\(?(?:\d{1,3}(?:\.\d{1,2})*|[ivxlc]+|[a-z])[.)]*$", re.I)
+
+
+@dataclass
+class Sentence:
+    page: int
+    text: str
+
+
+@dataclass
+class Passage:
+    page: int
+    text: str                    # whole sentences
+    sents: list[Sentence]
+    role: str                    # answer | conclusion | reasoning | headnote | argument | other_case
+    view: str | None = None      # split decisions: 'majority' | 'minority' per the headnote, else 'separate opinion'
+
+
+def split_sentences(text: str) -> list[str]:
+    cuts = [0] + [m.end() for m in _SENT.finditer(text)] + [len(text)]
+    out: list[str] = []
+    for a, b in zip(cuts, cuts[1:]):
+        t = text[a:b].strip()
+        if not t:
+            continue
+        if out and _NUMBER_ONLY.match(out[-1]):
+            out[-1] += " " + t               # keep '9.' with the paragraph it numbers
+        else:
+            out.append(t)
+    return out
+
+
+def _dehyphenate(text: str) -> str:
+    """Join words split across lines. 'ef-/fect' becomes 'effect'; 'two-/judge' keeps its hyphen."""
+    seen = set(re.findall(r"[a-z]+", text.lower()))
+
+    def fix(m: re.Match) -> str:
+        a, b = m.group(1), m.group(2)
+        if (a + b).lower() not in seen and a.lower() in seen and b.lower() in seen and len(a) > 2 and len(b) > 2:
+            return f"{a}-{b}"
+        return a + b
+    return re.sub(r"\b([A-Za-z]+)[-\u00ad]\s*\n\s*([a-z]+)", fix, text)
+
+
+@lru_cache(maxsize=8)
+def sentences_of(path: str) -> tuple[Sentence, ...]:
+    """The judgment as sentences. One that runs onto the next page belongs to the page it starts on."""
+    mark = "\uE000"
+    full = _dehyphenate("\n".join(f"{t.strip()}\n{mark}" for t in pages_of(path)).replace(f"-\n{mark}\n", f"-{mark}\n"))
+    full = re.sub(rf"([a-z]+)-{mark}\n\s*([a-z]+)", rf"\1\2 {mark}", full)      # a word split across pages
+    full = re.sub(r"\s+", " ", full)
+    out, page, pos = [], 1, 0
+    clean = []
+    starts = []                              # (offset in clean text, page)
+    for part in full.split(mark):
+        starts.append((pos, page))
+        part = part.strip()
+        clean.append(part)
+        pos += len(part) + 1
+        page += 1
+    text = " ".join(clean)
+    at = 0
+    k = 0
+    for s in split_sentences(text):
+        a = text.find(s, at)
+        at = a + len(s) if a >= 0 else at
+        while k + 1 < len(starts) and starts[k + 1][0] <= max(a, 0):
+            k += 1
+        out.append(Sentence(min(starts[k][1], len(pages_of(path))), s))
+    return tuple(out)
+
+
 _VOICE = re.compile(r"\bper[\s,]+(?:the\s+)?(majority|minority)\b|\b(dissenting|minority) (?:opinion|judgment|view)\b", re.I)
-
-
-def voice(path: str, page: int, passage: str) -> str | None:
-    """'majority' or 'minority' if the headnote says whose view this passage is, else None. Front pages only."""
-    if page > min(10, len(pages_of(path)) // 6 + 2):
-        return None
-    before = " ".join(re.sub(r"\s+", " ", t).strip() for t in pages_of(path)[:page])
-    at = before.rfind(passage[:200])
-    marks = [m for m in _VOICE.finditer(before, 0, max(at, 0))]
-    if not marks:
-        return None
-    return "majority" if (marks[-1].group(1) or "").lower() == "majority" else "minority"
-
+_ARGUES = re.compile(r"\b(?:submi(?:t|ts|tted|ssion)|contend(?:s|ed)|contentions?|argue[sd]?|arguments?|urged|urging|learned (?:senior )?counsel|senior counsel|"
+                     r"learned (?:solicitor|additional|attorney|advocate)|question raised|relied upon by the)\b", re.I)
+# The part where the Court answers: 'we answer the reference as under', 'we arrive at the following conclusion'.
+_ANSWER = re.compile(r"\bwe (?:answer|sum up|summari[sz]e|conclude)\b|\bfollowing c[ou]nclusions?\b|\bour conclusions (?:are|may be)\b|"
+                     r"\banswer the reference\b|\breference is answered\b", re.I)
+ANSWER_RUN = 14                              # sentences after such a line that belong to the answer
+# 'In Danamma (supra), this Court held ...', 'In Prakash v. Phulavati, it was observed ...', 'the High Court held'
+_OTHER = re.compile(r"(?:\b[A-Z][\w.&' -]{2,90}(?:\(supra\)|\(Supra\)|\sv\.?s?\.?\s[A-Z])[^.;]{0,220}|\bHigh Court\s+(?:has\s+|had\s+)?)"
+                    r"\b(?:held|observed|opined|ruled|laid down|took the view|considered|dealt|noted|stated)\b")
+_DECIDES = re.compile(r"\b(?:we hold|we conclude|we answer|we are of the (?:view|opinion)|in our (?:view|opinion)|we find|"
+                      r"we disagree|we overrule|resultantly|our conclusions?)\b", re.I)
+_QUOTED = re.compile(r"“[^”]*(?:”|$)")          # 'we hold' inside a quotation is another court speaking
+_BODY = re.compile(r"\b(?:J\s?U\s?D\s?G\s?M\s?E\s?N\s?T\b|(?:Judgment|Judgments|Order) of the Court (?:was|were) delivered)|"
+                   r"\bAPPELLATE JURISDICTION\b|\bORIGINAL JURISDICTION\b")
 
 _COMMON = set("the a an of to in and or for is are was be been by on that this it as with from not at which such any "
-              "court case held v state union india supreme judgment shall may has have had he she they his her its".split())
-
-
-_DECIDES = re.compile(r"\b(?:held|we hold|hold that|we conclude|conclusions?|we answer|answered|in our opinion|we are of the view)\b", re.I)
-_ARGUES = re.compile(r"\b(?:submitted|contended|argued|urged|learned counsel|learned senior counsel)\b", re.I)
+              "court case held v state union india supreme judgment shall may has have had he she they his her its only "
+              "where who when".split())
 
 
 def _stem(w: str) -> str:
@@ -243,34 +327,118 @@ def _stem(w: str) -> str:
     return w[:5]
 
 
-def passages_for(path: str, claim: str, k: int = 2, size: int = 850, skip: str = "") -> list[tuple[int, str]]:
-    """The k passages that share the most distinctive words with the claim: (page, text).
+@lru_cache(maxsize=8)
+def _body_start(path: str) -> int:
+    """First page after the reporter's headnote (1 if we cannot tell)."""
+    pages = pages_of(path)
+    for i, t in enumerate(pages[: max(3, len(pages) // 3)], 1):
+        if _BODY.search(t):
+            return i
+    return 1
 
-    `skip`: the citation itself. Its party names appear on every page header and say nothing about the claim.
-    One slot goes to the headnote and one to the closing pages. Passages that decide count a little more, passages that report an argument a little less."""
+
+def passages_for(path: str, claim: str, k: int = 2, size: int = 800, skip: str = "") -> list[Passage]:
+    """The k passages that best match the claim, as whole sentences.
+
+    The Court's own reasoning and conclusions come first: the best passage of the closing pages gets a slot, and
+    passages that report arguments, retell another case, or come from the headnote count for much less.
+    `skip`: the citation itself. Its party names say nothing about the claim."""
     ignore = set(words(skip))
     q = {_stem(w) for w in words(claim) if w not in _COMMON and w not in ignore and len(w) > 2 and not w.isdigit()}
-    if not q:
+    sents = sentences_of(path)
+    if not q or not sents:
         return []
-    chunks: list[tuple[int, str]] = []
-    for i, t in enumerate(pages_of(path), 1):
-        t = re.sub(r"\s+", " ", t).strip()
-        for a in range(0, max(1, len(t) - size // 3), size * 2 // 3):
-            chunks.append((i, t[a: a + size]))
-    sets = [{_stem(w) for w in words(c)} for _, c in chunks]
+    n, body = len(pages_of(path)), _body_start(path)
+    close = n - max(2, n // 10)
+    chunks: list[tuple[int, int]] = []       # sentence index ranges
+    a = 0
+    while a < len(sents):
+        b, length = a, 0
+        while b < len(sents) and (b == a or length + len(sents[b].text) <= size):
+            length += len(sents[b].text) + 1
+            b += 1
+        chunks.append((a, b))
+        if b >= len(sents):
+            break
+        a = max(a + 1, a + (b - a + 1) // 2)
+
+    view, views = None, []                   # the headnote's 'Per Majority' / 'Per Minority' markers
+    for s in sents:
+        m = _VOICE.search(s.text) if s.page <= body else None
+        if m:
+            view = "majority" if (m.group(1) or "").lower() == "majority" else "minority"
+        views.append(view if s.page <= body else None)
+
+    # Judges disagreed: the last conclusion in the PDF may be the minority's, so the closing pages get no preference
+    # and the headnote's 'majority' part is the safest guide.
+    split = "majority" in views and "minority" in views
+    answer: set[int] = set()
+    for i, s in enumerate(sents):
+        if not split and s.page > max(body, n * 0.8) and _ANSWER.search(s.text) and not _ARGUES.search(s.text):
+            answer.update(range(i, i + ANSWER_RUN))
+
+    def role(a: int, b: int) -> str:
+        text = " ".join(s.text for s in sents[a:b])
+        if sum(i in answer for i in range(a, b)) * 2 > b - a:
+            return "answer"
+        if _ARGUES.search(text) and not _DECIDES.search(_QUOTED.sub(" ", text)):
+            return "argument"
+        if any(_OTHER.search(s.text) for s in sents[a:b]) and not _DECIDES.search(_QUOTED.sub(" ", text)):
+            return "other_case"
+        if sents[a].page < body:
+            return "headnote"
+        return "conclusion" if sents[a].page > close and not split or _DECIDES.search(_QUOTED.sub(" ", text)) else "reasoning"
+
+    weight = {"answer": 2.2, "conclusion": 1.5, "reasoning": 1.0, "headnote": 0.7, "argument": 0.3, "other_case": 0.3}
+    if split:
+        weight["conclusion"] = 1.0           # 'in our opinion' may be a dissenter speaking
+    sets = [{_stem(w) for s in sents[a:b] for w in words(s.text)} for a, b in chunks]
     df = Counter(w for s in sets for w in s & q)
-    score = [sum(math.log(1 + len(chunks) / df[w]) for w in s & q)
-             * (1.2 if _DECIDES.search(c) else 1) * (0.8 if _ARGUES.search(c) else 1) for s, (_, c) in zip(sets, chunks)]
-    # The answer is usually in the headnote or the closing pages, so each gets the first pick of a slot.
-    n = len(pages_of(path))
-    front, close = min(8, n // 8 + 2), n - max(2, n // 10)
+    roles = [role(a, b) for a, b in chunks]
+    score = [sum(math.log(1 + len(chunks) / df[w]) for w in st & q) * weight[r] * {"minority": 0.3, "majority": 2.2}.get(views[a], 1)
+             for st, r, (a, _) in zip(sets, roles, chunks)]
     ranked = sorted((i for i in range(len(chunks)) if score[i] > 0), key=lambda i: -score[i])
-    first = [next((i for i in ranked if chunks[i][0] <= front), None),
-             next((i for i in ranked if chunks[i][0] > close), None)]
+    first = next((i for i in ranked if roles[i] == "answer" or split and views[chunks[i][0]] == "majority" and roles[i] == "headnote"),
+                 next((i for i in ranked if sents[chunks[i][0]].page > close and roles[i] == "conclusion"), None))
+    lead = [first] if first is not None else []
+    if split:                                # the headnote's account of the majority takes the first two slots
+        lead += [i for i in ranked if views[chunks[i][0]] == "majority" and roles[i] == "headnote"][1:]
+        lead = [i for n, i in enumerate(lead) if all(chunks[i][0] >= chunks[u][1] or chunks[i][1] <= chunks[u][0] for u in lead[:n])][:2]
     used: list[int] = []
-    for i in [i for i in first if i is not None] + ranked:
+    for i in lead + ranked:
         if len(used) == k:
             break
-        if all(abs(i - u) > 1 for u in used):
+        if all(chunks[i][1] <= chunks[u][0] or chunks[i][0] >= chunks[u][1] for u in used):
             used.append(i)
-    return [chunks[i] for i in sorted(used)]
+    out = []
+    for i in used:
+        a, b = chunks[i]
+        part = list(sents[a:b])
+        text = " ".join(s.text for s in part)
+        if len(text) > size * 1.6:           # one very long sentence
+            text = text[: int(size * 1.6)].rsplit(" ", 1)[0] + " …"
+        out.append(Passage(part[0].page, text, part, roles[i], views[a] or ("separate opinion" if split else None)))
+    return out
+
+
+def flat(ws: list[str]) -> str:
+    """Words as one string, without the margin letters (A-H) of older reports."""
+    return " " + " ".join(w for w in ws if w not in "abcdefgh") + " "
+
+
+def own_words(p: Passage, supporting: list[str]) -> tuple[int, str] | None:
+    """(page, whole sentences) around the words an answer relies on, or None if they are not the Court's own voice.
+
+    `supporting` are normalised words. They are in another voice if their sentence, or an earlier one in the
+    passage, introduces another case or an argument ('In Danamma (supra), this Court held ... The daughters were given')."""
+    need = flat(supporting)
+    for width in range(1, 5):                # the fewest sentences that hold the words
+        for a in range(len(p.sents) - width + 1):
+            b = a + width
+            if need in flat(words(" ".join(s.text for s in p.sents[a:b]))):
+                if p.view == "minority" or p.role != "answer" and any(_OTHER.search(s.text) or _ARGUES.search(s.text) for s in p.sents[:b]) \
+                        and not any(_DECIDES.search(_QUOTED.sub(" ", s.text)) for s in p.sents[a:b]):
+                    return None
+                lo = a - 1 if a and len(p.sents[a - 1].text) < 260 else a
+                return p.sents[a].page, " ".join(s.text for s in p.sents[lo:b])
+    return None

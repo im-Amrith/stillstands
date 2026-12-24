@@ -1,0 +1,23 @@
+PRIVACY POLICY OF PRETENDPAY TIFFINS PRIVATE LIMITED
+(A fictional company, written for this demo)
+
+1. About this policy
+PretendPay Tiffins delivers home-cooked meals to homes, offices and schools. This policy explains how we handle your information. By visiting our website or app, you are deemed to have agreed to all of it.
+
+2. What we collect
+We collect your name, phone number, delivery address, payment details and other information we find useful. If a student orders lunch, we also collect the student's name, school and class.
+
+3. How we use it
+We use your information to deliver meals and to improve our business. We follow what students order and browse so that we can show them offers they will like.
+
+4. Sharing
+We share information with delivery partners and with advertisers we trust.
+
+5. How long we keep it
+We keep your information for as long as we like, even after you close your account.
+
+6. Security
+We store information on password-protected servers. If there is a security incident, we will decide whether you need to know about it.
+
+7. Contact
+Write to hello@pretendpay.example with any question about this policy.

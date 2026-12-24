@@ -1,7 +1,8 @@
-"""The agent graph (LangGraph):  Reader -> Authority -> Quote -> Challenger -> Reporter.
+"""The agent graph (LangGraph):  Reader -> [Authority -> Quote] and [Compliance] -> Challenger -> Reporter.
 
-Compliance joins in Phase 3 as a branch beside Authority -> Quote. Each node emits progress events:
-{"agent", "status": "started" | "done" | "limited", "detail", "seconds"}. "limited" = finished without its AI step.
+Each node emits progress events:
+{"agent", "status": "started" | "done" | "limited" | "skipped", "detail", "seconds"}. "limited" = finished without its AI step.
+"skipped" = the draft gives this agent nothing to do.
 Nothing is checkpointed or written to disk: the draft lives only in memory.
 """
 from __future__ import annotations
@@ -15,9 +16,10 @@ from typing import Annotated, Any, TypedDict
 from langgraph.config import get_stream_writer
 from langgraph.graph import END, START, StateGraph
 
-from . import authority, challenger, config, quotes, reader, reporter
+from . import authority, challenger, compliance, config, quotes, reader, reporter
 from .contracts import Citation, CitationCheck, Finding, Report
 from .llm import LLM, USER_TEXT, LLMUnavailable
+from .rules import all_rules
 
 
 class State(TypedDict, total=False):
@@ -27,6 +29,7 @@ class State(TypedDict, total=False):
     citations: list[Citation]
     checks: list[CitationCheck]
     raw: Annotated[list[Finding], operator.add]        # findings before the Challenger
+    context: dict[str, str]                            # closest policy text, for the Challenger
     findings: list[Finding]
     notices: Annotated[list[str], operator.add]
     models: Annotated[dict[str, str], operator.or_]
@@ -113,13 +116,32 @@ def check_quote(state: State) -> dict:
     return {"raw": found, "notices": notices, "models": models}
 
 
+def check_compliance(state: State) -> dict:
+    t0, draft = time.time(), state["draft"]
+    _emit("Compliance", "started")
+    if not compliance.applies(draft):
+        _emit("Compliance", "skipped", "not a privacy policy", t0)
+        return {"notices": ["DPDP check skipped: this does not look like a privacy policy or a draft about handling personal data."],
+                "models": {"Compliance": "skipped"}}
+    try:
+        found, context, notices = compliance.check(draft, state["llm"])
+        status, model = "done", config.LLM_MODEL
+    except LLMUnavailable as e:
+        found, context, status, model = compliance.word_check(draft), {}, "limited", "word search only"
+        notices = [f"The DPDP check was a word search only, because {_why(e)}. It lists topics the policy never mentions, "
+                   "and does not judge the rest."]
+    gaps = sum(not f.id.startswith("dpdp-ok-") for f in found)
+    _emit("Compliance", status, f"{len(all_rules())} duties, {_plural(gaps, 'point')} to look at", t0)
+    return {"raw": found, "context": context, "notices": notices, "models": {"Compliance": model}}
+
+
 def run_challenger(state: State) -> dict:
     t0 = time.time()
     _emit("Challenger", "started")
     kept, dropped = challenger.recheck(state["draft"], state["raw"], state["checks"])
     notices, status, models = [], "done", {"Challenger": "code checks only"}
     try:
-        kept, model, notices = challenger.challenge(state["draft"], kept, state["llm"])
+        kept, model, notices = challenger.challenge(state["draft"], kept, state["llm"], state.get("context"))
         if model:
             models["Challenger"] = model
     except LLMUnavailable as e:
@@ -143,13 +165,14 @@ def write_report(state: State) -> dict:
 
 def build_graph():
     g = StateGraph(State)
-    for name, fn in (("reader", read), ("authority", check_authority), ("quote", check_quote),
+    for name, fn in (("reader", read), ("authority", check_authority), ("quote", check_quote), ("compliance", check_compliance),
                      ("challenger", run_challenger), ("reporter", write_report)):
         g.add_node(name, fn)
     g.add_edge(START, "reader")
     g.add_edge("reader", "authority")
     g.add_edge("authority", "quote")
-    g.add_edge("quote", "challenger")
+    g.add_edge("reader", "compliance")
+    g.add_edge(["quote", "compliance"], "challenger")      # waits for both branches
     g.add_edge("challenger", "reporter")
     g.add_edge("reporter", END)
     return g.compile()

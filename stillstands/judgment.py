@@ -84,17 +84,22 @@ def pages_of(path: str) -> tuple[str, ...]:
     """Page texts without running headers and margin letters."""
     import pymupdf
 
-    out = []
     with pymupdf.open(path) as d:
-        for page in d:
-            lines = [l for l in page.get_text().splitlines() if len(l.strip()) > 1]      # blank lines and margin letters (A-H)
-            def edge(i: int) -> bool:
-                return i < 6 or i > len(lines) - 6
-            keep = [l for i, l in enumerate(lines)
-                    if not (_HEADER.match(l) and edge(i) or edge(i) and _running_head(l))]
-            out.append("\n".join(keep))
+        out = clean_pages([page.get_text() for page in d])
     if sum(map(len, out)) < 500:
         raise NoText("the judgment PDF has no readable text")
+    return out
+
+
+def clean_pages(texts: list[str]) -> tuple[str, ...]:
+    out = []
+    for text in texts:
+        lines = [l for l in text.splitlines() if len(l.strip()) > 1]      # blank lines and margin letters (A-H)
+        def edge(i: int) -> bool:
+            return i < 6 or i > len(lines) - 6
+        keep = [l for i, l in enumerate(lines)
+                if not (_HEADER.match(l) and edge(i) or edge(i) and _running_head(l))]
+        out.append("\n".join(keep))
     return tuple(out)
 
 
@@ -227,8 +232,10 @@ def find_quote(path: str, quote: str) -> QuoteHit:
 # --- whole sentences, and whose voice they are --------------------------------------------------
 _ABBREV = (r"(?<!\bv)(?<!\bvs)(?<!\bNo)(?<!\bNos)(?<!\bOrs)(?<!\bAnr)(?<!\bDr)(?<!\bMr)(?<!\bMrs)(?<!\bMs)(?<!\bSh)(?<!\bSmt)"
            r"(?<!\bs)(?<!\bss)(?<!\bArt)(?<!\bArts)(?<!\bpara)(?<!\bparas)(?<!\bp)(?<!\bpp)(?<!\bSec)(?<!\bcl)(?<!\bLtd)(?<!\bCo)"
+           r"(?<!\bCorpn)(?<!\bCorp)(?<!\bGovt)(?<!\bCommr)(?<!\bCommnr)(?<!\bAssn)(?<!\bBros)(?<!\bDistt)(?<!\bDist)(?<!\bInc)(?<!\bEngg)"
+           r"(?<!\bMfg)(?<!\bRly)(?<!\bAsstt)(?<!\bAddl)(?<!\bAdmn)(?<!\bBd)(?<!\bMcpl)(?<!\bMun)(?<!\bElec)(?<!\bUniv)(?<!\bDeptt)(?<!\bHon)"
            r"(?<!\bPvt)(?<!\bSt)(?<!\bviz)(?<!\bi\.e)(?<!\be\.g)(?<!\bAnd)(?<!\bed)(?<!\bVol)(?<!\bSupp)(?<!\bAIR)(?<!\b[A-Z])")
-_SENT = re.compile(_ABBREV + r"[.?!][”\"’)\]]*\s+(?=[A-Z“\"‘(\[]|\d{1,3}(?:\.\d{1,2})*\.?\s+[A-Z“(])")
+_SENT = re.compile(_ABBREV + r"(?:[.?!][”\"’)\]]*\s+(?=[A-Z“\"‘(\[]|\d{1,3}(?:\.\d{1,2})*\.?\s+[A-Z“(])|(?<=[a-z]{4})\.(?=[A-Z][a-z]+\s[a-z]))")
 _NUMBER_ONLY = re.compile(r"^\(?(?:\d{1,3}(?:\.\d{1,2})*|[ivxlc]+|[a-z])[.)]*$", re.I)
 
 
@@ -276,8 +283,12 @@ def _dehyphenate(text: str) -> str:
 @lru_cache(maxsize=8)
 def sentences_of(path: str) -> tuple[Sentence, ...]:
     """The judgment as sentences. One that runs onto the next page belongs to the page it starts on."""
+    return sentences_in(pages_of(path))
+
+
+def sentences_in(pages: tuple[str, ...]) -> tuple[Sentence, ...]:
     mark = "\uE000"
-    full = _dehyphenate("\n".join(f"{t.strip()}\n{mark}" for t in pages_of(path)).replace(f"-\n{mark}\n", f"-{mark}\n"))
+    full = _dehyphenate("\n".join(f"{t.strip()}\n{mark}" for t in pages).replace(f"-\n{mark}\n", f"-{mark}\n"))
     full = re.sub(rf"([a-z]+)-{mark}\n\s*([a-z]+)", rf"\1\2 {mark}", full)      # a word split across pages
     full = re.sub(r"\s+", " ", full)
     out, page, pos = [], 1, 0
@@ -297,7 +308,7 @@ def sentences_of(path: str) -> tuple[Sentence, ...]:
         at = a + len(s) if a >= 0 else at
         while k + 1 < len(starts) and starts[k + 1][0] <= max(a, 0):
             k += 1
-        out.append(Sentence(min(starts[k][1], len(pages_of(path))), s))
+        out.append(Sentence(min(starts[k][1], len(pages)), s))
     return tuple(out)
 
 

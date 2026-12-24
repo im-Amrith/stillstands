@@ -137,6 +137,8 @@ def find_citations(draft: str) -> list[Citation]:
     for m in _VS.finditer(draft):
         if m.start() < floor:
             continue
+        if m.group().strip() in ("V", "V.") and re.match(r"[^\n;,(\[]{0,80}?\s(?:v|vs|versus)\.?\s", draft[m.end():]):
+            continue                             # 'Kumar V. Reddy v. State': an initial
         a, r = _left(draft, m.start(), floor), _right(draft, m.end())
         if a >= m.start() or r <= m.end():
             continue

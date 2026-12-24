@@ -1,12 +1,12 @@
 {
- "saved_at": "2026-12-24T19:06:28+00:00",
- "seconds": 3.8,
+ "saved_at": "2026-12-24T20:16:24+00:00",
+ "seconds": 5.9,
  "events": [
   {
    "agent": "Reader",
    "status": "done",
    "detail": "1 citation",
-   "seconds": 0.64
+   "seconds": 1.24
   },
   {
    "agent": "Compliance",
@@ -18,25 +18,25 @@
    "agent": "Authority",
    "status": "done",
    "detail": "1 of 1 matched, 1 flagged",
-   "seconds": 0.0
+   "seconds": 0.23
   },
   {
    "agent": "Quote",
    "status": "done",
    "detail": "0 quotes and 1 claim checked",
-   "seconds": 1.82
+   "seconds": 3.54
   },
   {
    "agent": "Challenger",
    "status": "done",
    "detail": "2 findings kept, 0 dropped, 0 doubted",
-   "seconds": 1.31
+   "seconds": 0.88
   },
   {
    "agent": "Reporter",
    "status": "done",
    "detail": "2 findings",
-   "seconds": 0.02
+   "seconds": 0.03
   }
  ],
  "report": {
@@ -88,28 +88,6 @@
        "label_raw": "judgment text: holding",
        "category": "OVERRULED",
        "evidence_type": "judgment_text",
-       "page": 1,
-       "text": "105 and 196 – Powers, privileges and immunities of the Houses of Parliament or Legislature, as the case may be, and of members and committees – Member of Parliament or the Legislative Assembly, if can claim immunity from prosecution on a charge of bribery in a criminal court – Reconsideration of the correctness of the majority view in*PV Narasimha Rao’s case which grants immunity from prosecution to a member of the legislature who has allegedly engaged in bribery for casting a vote or speaking: Held: Judgment of the majority in *PV Narasimha Rao’s case has wide ramifications on public interest, probity in public life and parliamentary democracy – There is a grave danger of this Court allowing an error to be perpetuated if decision not reconsidered – Thus, said case not concurred with and overruled.",
-       "pdf_url": "https://indian-supreme-court-judgments.s3.amazonaws.com/data/pdf/year=2024/english/2024_3_462_584_EN.pdf#page=1"
-      },
-      {
-       "citing_id": "2024_3_462_584",
-       "citing_title": "SITA SOREN versus UNION OF INDIA",
-       "citing_year": 2024,
-       "label_raw": "judgment text: holding",
-       "category": "OVERRULED",
-       "evidence_type": "judgment_text",
-       "page": 2,
-       "text": "105 and 194 – Reconsidering *PV Narasimha Rao’s case does not violate the principle of stare decisis – Members of the House or indeed the House itself cannot claim privileges which are not essentially related to their functioning – Constitution envisions probity in public life – Corruption and bribery of members of the legislature erode the foundation of the Parliamentary democracy – Bribery is not protected by parliamentary privilege – Delivery of result irrelevant to the offence of bribery – Voting for elections to the Rajya Sabha falls within the ambit of Art. 194(2) – Thus, said case not concurred with and overruled.",
-       "pdf_url": "https://indian-supreme-court-judgments.s3.amazonaws.com/data/pdf/year=2024/english/2024_3_462_584_EN.pdf#page=2"
-      },
-      {
-       "citing_id": "2024_3_462_584",
-       "citing_title": "SITA SOREN versus UNION OF INDIA",
-       "citing_year": 2024,
-       "label_raw": "judgment text: holding",
-       "category": "OVERRULED",
-       "evidence_type": "judgment_text",
        "page": 121,
        "text": "In the course of this judgment, while analysing the reasoning of the majority and minority in PV Narasimha Rao (supra) we have independently adjudicated on all the aspects of the controversy namely, whether by virtue of Articles 105 and 194 of the Constitution a Member of Parliament or the Legislative Assembly, as the case may be, can claim immunity from prosecution on a charge of bribery in a criminal court. We disagree with and overrule the judgment of the majority on this aspect.",
        "pdf_url": "https://indian-supreme-court-judgments.s3.amazonaws.com/data/pdf/year=2024/english/2024_3_462_584_EN.pdf#page=121"
@@ -121,20 +99,9 @@
        "label_raw": "judgment text: mention",
        "category": "NEUTRAL",
        "evidence_type": "judgment_text",
-       "page": 13,
-       "text": "List of Keywords Bribery for speaking or casting a vote; Bribery vis-à-vis privileges; Parliamentary privilege; Legislative privilege; Ancient privileges; Statutory privilege; Constitutional privilege; History of privileges of legislatures; Immunities of the Houses of Parliament or Legislature; Reconsideration of PV Narasimha Rao case; Probity in public life; Parliamentary democracy; Principle of stare decisis; Elections to Rajya Sabha; Overruled; Judicial Precedent; Constitutional jurisprudence; Freedom of speech; House of Parliament; Necessity test; Collective functioning of the House; Immun",
-       "pdf_url": "https://indian-supreme-court-judgments.s3.amazonaws.com/data/pdf/year=2024/english/2024_3_462_584_EN.pdf#page=13"
-      },
-      {
-       "citing_id": "2024_3_462_584",
-       "citing_title": "SITA SOREN versus UNION OF INDIA",
-       "citing_year": 2024,
-       "label_raw": "judgment text: mention",
-       "category": "NEUTRAL",
-       "evidence_type": "judgment_text",
-       "page": 24,
-       "text": "Mr Raju Ramachandran, senior counsel appearing on behalf of the appellant submitted that the judgment of the majority in PV Narasimha Rao (supra) is squarely applicable to the present case. Further, he argued that the majority judgment is well-reasoned and there are no grounds to reconsider the settled position of law. In this regard, he made the following submissions: 16.1. The overruling of long-settled law in PV Narasimha Rao (supra) is unwarranted according to the tests laid down by this court on overturning judicial precedents;12 16.2.",
-       "pdf_url": "https://indian-supreme-court-judgments.s3.amazonaws.com/data/pdf/year=2024/english/2024_3_462_584_EN.pdf#page=24"
+       "page": 1,
+       "text": "Headnotes Constitution of India – Arts. 105 and 196 – Powers, privileges and immunities of the Houses of Parliament or Legislature, as the case may be, and of members and committees – Member of Parliament or the Legislative Assembly, if can claim immunity from prosecution on a charge of bribery in a criminal court – Reconsideration of the correctness of the majority view in*PV Narasimha Rao’s case which grants immunity from prosecution to a member of the legislature who has allegedly engaged in bribery for casting a vote or speaking: Held: Judgment of the majority in *PV Narasimha Rao’s case has wide ramifications on public interest, probity in public life and parliamentary democracy – There is a grave danger of this Court allowing an error to be perpetuated if decision not reconsidered – Thus, said case not concurred with and overruled.",
+       "pdf_url": "https://indian-supreme-court-judgments.s3.amazonaws.com/data/pdf/year=2024/english/2024_3_462_584_EN.pdf#page=1"
       },
       {
        "citing_id": "2024_3_462_584",
@@ -144,7 +111,7 @@
        "category": "NEUTRAL",
        "evidence_type": "judgment_text",
        "page": 29,
-       "text": "Reconsidering PV Narasimha Rao does not violate the principle of stare decisis 23. We begin by addressing the preliminary argument of Mr Raju Ramachandran, that overruling of the long-settled law in PV Narasimha Rao (supra) is unwarranted by the application of the tests laid down by this Court on overturning judicial precedent.",
+       "text": "We begin by addressing the preliminary argument of Mr Raju Ramachandran, that overruling of the long-settled law in PV Narasimha Rao (supra) is unwarranted by the application of the tests laid down by this Court on overturning judicial precedent.",
        "pdf_url": "https://indian-supreme-court-judgments.s3.amazonaws.com/data/pdf/year=2024/english/2024_3_462_584_EN.pdf#page=29"
       }
      ],
@@ -193,7 +160,7 @@
     "source_text": "In the course of this judgment, while analysing the reasoning of the majority and minority in PV Narasimha Rao (supra) we have independently adjudicated on all the aspects of the controversy namely, whether by virtue of Articles 105 and 194 of the Constitution a Member of Parliament or the Legislative Assembly, as the case may be, can claim immunity from prosecution on a charge of bribery in a criminal court. We disagree with and overrule the judgment of the majority on this aspect.\n*PV Narasimha Rao v. State (CBI/SPE), [1998] 2 SCR 870 : (1998) 4 SCC 626 – overruled.",
     "source_url": "https://indian-supreme-court-judgments.s3.amazonaws.com/data/pdf/year=2024/english/2024_3_462_584_EN.pdf#page=121",
     "challenge": "UPHELD",
-    "challenge_reason": "The source explicitly states that the judgment of PV Narasimha Rao is overruled."
+    "challenge_reason": "The source text explicitly states that the court disagrees with and overrules the judgment of the majority in P.V. Narasimha Rao on the specific aspect of immunity from prosecution for bribery, directly supporting the finding."
    },
    {
     "id": "c1-claim",
@@ -227,7 +194,7 @@
    "Authority": "database only",
    "Compliance": "skipped",
    "Quote": "text match + openai/gpt-oss-120b",
-   "Challenger": "openai/gpt-oss-20b",
+   "Challenger": "qwen/qwen3.8-27b",
    "Reporter": "template"
   },
   "approved_by": null,

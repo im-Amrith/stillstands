@@ -1,12 +1,12 @@
 {
- "saved_at": "2026-12-24T18:41:08+00:00",
- "seconds": 4.8,
+ "saved_at": "2026-12-24T20:16:36+00:00",
+ "seconds": 5.2,
  "events": [
   {
    "agent": "Reader",
    "status": "done",
    "detail": "0 citations",
-   "seconds": 0.8
+   "seconds": 0.99
   },
   {
    "agent": "Authority",
@@ -18,7 +18,7 @@
    "agent": "Compliance",
    "status": "done",
    "detail": "12 duties, 9 points to look at",
-   "seconds": 2.34
+   "seconds": 2.44
   },
   {
    "agent": "Quote",
@@ -30,13 +30,13 @@
    "agent": "Challenger",
    "status": "done",
    "detail": "12 findings kept, 0 dropped, 0 doubted",
-   "seconds": 1.6
+   "seconds": 1.73
   },
   {
    "agent": "Reporter",
    "status": "done",
    "detail": "12 findings",
-   "seconds": 0.02
+   "seconds": 0.03
   }
  ],
  "report": {
@@ -63,7 +63,7 @@
     "citation_id": null,
     "basis": "llm",
     "source": "Section 6(4), Digital Personal Data Protection Act, 2023, PDF p. 9",
-    "reason": "Not yet in force, prepare now (starts about May 2027). No information on how to withdraw consent.",
+    "reason": "Not yet in force, prepare now (starts about May 2027). The policy does not mention a way to withdraw consent.",
     "source_text": "shall have the right to withdraw her consent at any time, with the ease of doing so being comparable to the ease with which such consent was given.",
     "source_url": "https://indiacode.gov.in/server/api/core/bitstreams/52f9ecbb-b927-4ba6-ae6f-ca2fac50d4df/content#page=9",
     "challenge": "UPHELD",
@@ -80,7 +80,7 @@
     "citation_id": null,
     "basis": "llm",
     "source": "Rule 14(1)(a), Digital Personal Data Protection Rules, 2025, PDF p. 30",
-    "reason": "Not yet in force, prepare now (starts about May 2027). The policy does not explain how to request access, correction or erasure.",
+    "reason": "Not yet in force, prepare now (starts about May 2027). No procedure is provided for requesting access, correction, or erasure.",
     "source_text": "the details of the means using which a Data Principal may make a request for the exercise of such rights;",
     "source_url": "https://www.meity.gov.in/static/uploads/2025/11/53450e6e5dc0bfa85ebd78686cadad39.pdf#page=30",
     "challenge": "UPHELD",
@@ -97,11 +97,11 @@
     "citation_id": null,
     "basis": "llm",
     "source": "Rule 14(3), Digital Personal Data Protection Rules, 2025, PDF p. 30",
-    "reason": "Not yet in force, prepare now (starts about May 2027). No grievance redressal process or 90‑day response time is mentioned.",
+    "reason": "Not yet in force, prepare now (starts about May 2027). No grievance redressal process or 90‑day response time is described.",
     "source_text": "within a reasonable period not exceeding ninety days under its grievance redressal system for responding to the grievances of Data Principals",
     "source_url": "https://www.meity.gov.in/static/uploads/2025/11/53450e6e5dc0bfa85ebd78686cadad39.pdf#page=30",
     "challenge": "UPHELD",
-    "challenge_reason": "The draft text lacks any reference to a grievance redressal system or response timelines, supporting the finding of omission."
+    "challenge_reason": "The draft text lacks any description of a grievance redressal system or response timelines, supporting the finding of omission."
    },
    {
     "id": "dpdp-board",
@@ -114,11 +114,11 @@
     "citation_id": null,
     "basis": "llm",
     "source": "Section 5(1)(iii), Digital Personal Data Protection Act, 2023, PDF p. 7",
-    "reason": "Not yet in force, prepare now (starts about May 2027). No procedure for complaining to the Data Protection Board is provided.",
+    "reason": "Not yet in force, prepare now (starts about May 2027). The policy does not explain how to complain to the Data Protection Board.",
     "source_text": "the manner in which the Data Principal may make a complaint to the Board",
     "source_url": "https://indiacode.gov.in/server/api/core/bitstreams/52f9ecbb-b927-4ba6-ae6f-ca2fac50d4df/content#page=7",
     "challenge": "UPHELD",
-    "challenge_reason": "The draft text does not describe a manner for making complaints to the Board, confirming the finding that this information is missing."
+    "challenge_reason": "The draft text does not explain how to make a complaint to the Data Protection Board, confirming the omission."
    },
    {
     "id": "dpdp-consent",
@@ -131,11 +131,11 @@
     "citation_id": null,
     "basis": "llm",
     "source": "Section 6(1), Digital Personal Data Protection Act, 2023, PDF p. 8",
-    "reason": "Not yet in force, prepare now (starts about May 2027). Consent is implied by use, not a clear affirmative action.",
+    "reason": "Not yet in force, prepare now (starts about May 2027). Consent is implied by site visit, not by a clear affirmative action.",
     "source_text": "The consent given by the Data Principal shall be free, specific, informed, unconditional and unambiguous with a clear affirmative action",
     "source_url": "https://indiacode.gov.in/server/api/core/bitstreams/52f9ecbb-b927-4ba6-ae6f-ca2fac50d4df/content#page=8",
     "challenge": "UPHELD",
-    "challenge_reason": "The draft states that visiting the website implies agreement, which conflicts with the source requirement for consent to be given via a 'clear affirmative action'."
+    "challenge_reason": "The draft states that visiting the site implies agreement, which conflicts with the source requirement for consent to be given via a 'clear affirmative action'."
    },
    {
     "id": "dpdp-notice-itemised",
@@ -148,7 +148,7 @@
     "citation_id": null,
     "basis": "llm",
     "source": "Rule 3(b)(i), Digital Personal Data Protection Rules, 2025, PDF p. 24",
-    "reason": "Not yet in force, prepare now (starts about May 2027). The description includes vague \"other information\" instead of an itemised list.",
+    "reason": "Not yet in force, prepare now (starts about May 2027). The description includes vague \"other information\" instead of a strict itemised list.",
     "source_text": "an itemised description of such personal data;",
     "source_url": "https://www.meity.gov.in/static/uploads/2025/11/53450e6e5dc0bfa85ebd78686cadad39.pdf#page=24",
     "challenge": "UPHELD",
@@ -165,11 +165,11 @@
     "citation_id": null,
     "basis": "llm",
     "source": "Section 9(3), Digital Personal Data Protection Act, 2023, PDF p. 12",
-    "reason": "Not yet in force, prepare now (starts about May 2027). Indicates tracking and targeted offers for children (students).",
+    "reason": "Not yet in force, prepare now (starts about May 2027). Indicates behavioural tracking of children (students).",
     "source_text": "A Data Fiduciary shall not undertake tracking or behavioural monitoring of children or targeted advertising directed at children.",
     "source_url": "https://indiacode.gov.in/server/api/core/bitstreams/52f9ecbb-b927-4ba6-ae6f-ca2fac50d4df/content#page=12",
     "challenge": "UPHELD",
-    "challenge_reason": "The draft explicitly mentions following what students order and browse to show offers, which constitutes tracking and targeted advertising directed at children, contrary to the source prohibition."
+    "challenge_reason": "The draft explicitly mentions following what students order and browse to show offers, which constitutes the tracking and targeted advertising of children prohibited by the source."
    },
    {
     "id": "dpdp-erasure",
@@ -182,11 +182,11 @@
     "citation_id": null,
     "basis": "llm",
     "source": "Section 8(7)(a), Digital Personal Data Protection Act, 2023, PDF p. 11",
-    "reason": "Not yet in force, prepare now (starts about May 2027). Keeps data indefinitely, not erasing after purpose ends or consent withdrawn.",
+    "reason": "Not yet in force, prepare now (starts about May 2027). Keeps data indefinitely, contrary to erasure requirement.",
     "source_text": "erase personal data, upon the Data Principal withdrawing her consent or as soon as it is reasonable to assume that the specified purpose is no longer being served, whichever is earlier;",
     "source_url": "https://indiacode.gov.in/server/api/core/bitstreams/52f9ecbb-b927-4ba6-ae6f-ca2fac50d4df/content#page=11",
     "challenge": "UPHELD",
-    "challenge_reason": "The draft states data is kept 'for as long as we like', which directly contradicts the source requirement to erase data when the purpose is no longer served or consent is withdrawn."
+    "challenge_reason": "The draft states data is kept 'for as long as we like', which directly contradicts the source requirement to erase data when the purpose is no longer served."
    },
    {
     "id": "dpdp-breach",
@@ -199,24 +199,24 @@
     "citation_id": null,
     "basis": "llm",
     "source": "Section 8(6), Digital Personal Data Protection Act, 2023, PDF p. 11",
-    "reason": "Not yet in force, prepare now (starts about May 2027). The policy may withhold breach notification, contrary to the duty.",
+    "reason": "Not yet in force, prepare now (starts about May 2027). Allows the fiduciary to withhold breach notification.",
     "source_text": "In the event of a personal data breach, the Data Fiduciary shall give the Board and each affected Data Principal, intimation of such breach",
     "source_url": "https://indiacode.gov.in/server/api/core/bitstreams/52f9ecbb-b927-4ba6-ae6f-ca2fac50d4df/content#page=11",
     "challenge": "UPHELD",
-    "challenge_reason": "The draft states the company will 'decide whether you need to know' about a breach, which conflicts with the source's mandatory duty to intimate affected Data Principals."
+    "challenge_reason": "The draft states the company will 'decide whether you need to know' about a breach, which conflicts with the source's mandatory requirement to notify affected Data Principals."
    },
    {
     "id": "dpdp-ok-notice-data",
     "agent": "Compliance",
     "severity": "INFO",
     "title": "What is collected and why: covered",
-    "quote": "We use your information to deliver meals and to improve our business",
-    "start": 553,
-    "end": 621,
+    "quote": "We collect your name, phone number, delivery address, payment details and other information we find useful",
+    "start": 346,
+    "end": 452,
     "citation_id": null,
     "basis": "llm",
     "source": "Section 5(1)(i), Digital Personal Data Protection Act, 2023, PDF p. 7",
-    "reason": "Not yet in force, prepare now (starts about May 2027). The policy states the data collected and its purpose.",
+    "reason": "Not yet in force, prepare now (starts about May 2027). The policy lists the personal data collected and its purpose.",
     "source_text": "the personal data and the purpose for which the same is proposed to be processed;",
     "source_url": "https://indiacode.gov.in/server/api/core/bitstreams/52f9ecbb-b927-4ba6-ae6f-ca2fac50d4df/content#page=7",
     "challenge": null,
@@ -233,7 +233,7 @@
     "citation_id": null,
     "basis": "llm",
     "source": "Section 8(5), Digital Personal Data Protection Act, 2023, PDF p. 11",
-    "reason": "Not yet in force, prepare now (starts about May 2027). Describes a reasonable security safeguard.",
+    "reason": "Not yet in force, prepare now (starts about May 2027). Specifies a reasonable security safeguard.",
     "source_text": "by taking reasonable security safeguards to prevent personal data breach.",
     "source_url": "https://indiacode.gov.in/server/api/core/bitstreams/52f9ecbb-b927-4ba6-ae6f-ca2fac50d4df/content#page=11",
     "challenge": null,
@@ -250,7 +250,7 @@
     "citation_id": null,
     "basis": "llm",
     "source": "Rule 9, Digital Personal Data Protection Rules, 2025, PDF p. 27",
-    "reason": "Not yet in force, prepare now (starts about May 2027). Provides contact details for data‑related queries.",
+    "reason": "Not yet in force, prepare now (starts about May 2027). Provides a contact email for data‑related queries.",
     "source_text": "prominently publish on its website or app, and mention in every response to a communication for the exercise of the rights of a Data Principal under the Act, the business contact information of the Data Protection Officer, if applicable, or a person who is able to answer",
     "source_url": "https://www.meity.gov.in/static/uploads/2025/11/53450e6e5dc0bfa85ebd78686cadad39.pdf#page=27",
     "challenge": null,

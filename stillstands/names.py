@@ -7,7 +7,7 @@ import unicodedata
 # Tokens that carry no identifying signal in a party name.
 _STOP = {
     "the", "and", "of", "ors", "anr", "others", "another", "etc", "ltd", "limited",
-    "pvt", "private", "co", "company", "corp", "corporation", "inc", "m", "s", "ms",
+    "pvt", "private", "co", "company", "corp", "corpn", "corporation", "inc", "m", "s", "ms",
     "dead", "by", "lrs", "lr", "thr", "through", "its", "a", "an", "&", "mr", "mrs",
     "smt", "shri", "sri", "dr", "u", "in", "re", "on", "for", "to",
 }
@@ -15,18 +15,26 @@ _STOP = {
 _ALIASES = {
     "up": "uttar pradesh", "mp": "madhya pradesh", "uoi": "union india",
     "govt": "government", "dist": "district", "commr": "commissioner",
-    "addl": "additional", "asstt": "assistant", "asst": "assistant",
+    "addl": "additional", "asstt": "assistant", "asst": "assistant", "distt": "district", "assn": "association",
+    "assocn": "association", "comm": "commissioner", "commnr": "commissioner", "dy": "deputy", "secy": "secretary",
+    "supdt": "superintendent", "natl": "national", "intl": "international", "engg": "engineering", "mfg": "manufacturing",
+    "elec": "electricity", "bros": "brothers", "univ": "university", "dept": "department", "deptt": "department",
 }
-
-_VS = re.compile(r"\s+(?:v\.?|vs\.?|versus)\s+", re.I)
-
 
 def split_parties(title: str) -> tuple[str, str]:
     """Split 'A versus B' / 'A v. B' into (A, B). Missing side -> ''."""
-    parts = _VS.split(title or "", maxsplit=1)
-    if len(parts) == 2:
-        return parts[0].strip(), parts[1].strip()
-    return (title or "").strip(), ""
+    title = title or ""
+    m = versus(title)
+    return (title[: m.start()].strip(), title[m.end():].strip()) if m else (title.strip(), "")
+
+
+def versus(text: str) -> re.Match | None:
+    """The 'v.' between the parties. In 'P. V. Rao v. State' and 'Kumar V. Reddy v. State' the capital V. is an initial."""
+    found = [m for m in re.finditer(r"\s+(?:v\.?|vs\.?|versus)(?=\s)\s*", text, re.I)]
+    good = [m for m in found if m.group().strip() not in ("V", "V.")
+            or re.search(r"[A-Za-z]{2}", text[: m.start()]) and not re.search(r"(?:^|\s)[A-Z]\.?$", text[: m.start()])]
+    best = [m for m in good if m.group().strip() not in ("V", "V.")] if not text.isupper() or len(good) > 1 else good
+    return (best or good or found or [None])[0]
 
 
 def tokens(name: str) -> list[str]:

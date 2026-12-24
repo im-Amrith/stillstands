@@ -1,6 +1,7 @@
 """Authority: does the case exist in our index, and how did later judgments treat it?  Database only, no LLM."""
 from __future__ import annotations
 
+import re
 import sqlite3
 
 from .contracts import Citation, CitationCheck, Finding, Match
@@ -51,15 +52,15 @@ def findings(con: sqlite3.Connection, checks: list[CitationCheck]) -> list[Findi
             cands = [case_title(con, i) for i in m.candidates[:3]]
             if m.how == "cited_elsewhere":
                 title = "Not in our index, but another judgment cites it"
-            elif "do not match" in m.reason:
+            elif m.reason.startswith("This citation belongs to"):
                 title = "The citation belongs to a different case"
             else:
                 title = "Could not confirm this case"
             reason = m.reason[0].upper() + m.reason[1:].rstrip(".") + "."
             out.append(Finding(
-                id=f"{c.id}-exists", severity="HIGH" if "do not match" in m.reason else "CHECK", title=title,
+                id=f"{c.id}-exists", severity="HIGH" if m.reason.startswith("This citation belongs to") else "CHECK", title=title,
                 source="Index of Supreme Court Reports, 1950-2026 (2026 partial)",
-                reason=reason + (" We have not picked one for you: check which case is meant." if cands else ""),
+                reason=reason + (" We have not picked one for you: check which case is meant." if cands and m.how != "cited_elsewhere" and not m.reason.startswith("This citation belongs to") else ""),
                 source_text="In our index: " + "; ".join(cands) if cands else None, **base))
         else:
             ev = [e for e in t.evidence if e.evidence_type == "case_law_cited" or e.category == "OVERRULED"]
@@ -69,10 +70,16 @@ def findings(con: sqlite3.Connection, checks: list[CitationCheck]) -> list[Findi
                     and e.evidence_type == "judgment_text" and f"(p. {e.page})" in t.summary]
             show = (said or [top])[0]
             title = TITLE[t.status]
-            if " on this aspect in " in t.summary:
+            if t.status == "OVERRULED_NOTED" and " overruled on this " in t.summary.split(" in ")[0]:
                 title = "Noted as overruled on this aspect"
-            elif " to a stated extent in " in t.summary:
-                title = "Noted as overruled to a stated extent"
+            elif t.status == "PARTLY_OVERRULED_NOTED" and re.match(r"(?:Noted as o|O)verruled in part\b", t.summary):
+                title = "Noted as overruled in part"
+            elif t.status == "CAUTION_NOTED" and t.summary.startswith("A dissenting judge"):
+                title = "A dissenting judge would have overruled this"
+            elif t.status == "CAUTION_NOTED" and "could not tell" in t.summary:
+                title = "Marked as overruled, but we can't tell if by the majority"
+            elif t.status == "CAUTION_NOTED" and t.summary.startswith("The text of"):
+                title = "A later judgment's text says this is overruled"
             out.append(Finding(
                 id=f"{c.id}-treatment", severity=SEVERITY[t.status], title=title,
                 source=(f"{show.citing_title} ({show.citing_year}), PDF p. {show.page}" if show

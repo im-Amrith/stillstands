@@ -38,6 +38,22 @@ CREATE TABLE IF NOT EXISTS treatments (
                                       -- 'case_law_cited': label printed in the report's Case Law Cited list
                                       -- 'judgment_text': explicit overruling words in the judgment body
 );
+-- One row per (later judgment, cited case) the later report labels 'overruled' or its text overrules. Built by
+-- scripts/audit_overruling.py. No row for a printed 'overruled' label means: we could not tell whose view it was.
+CREATE TABLE IF NOT EXISTS overrulings (
+    citing_id   TEXT NOT NULL,
+    cited_id    TEXT NOT NULL,
+    opinion     TEXT NOT NULL,        -- 'court' (majority or unanimous) | 'dissent' | 'unclear'
+    opinion_why TEXT,
+    kind        TEXT NOT NULL,        -- 'SELF': its own text overrules | 'REPORTED': says another case did | 'NOTED': label only
+    partial     INTEGER NOT NULL DEFAULT 0,
+    sentence    TEXT,                 -- whole sentence(s), verbatim
+    page        INTEGER,
+    by_id       TEXT,                 -- REPORTED: the judgment that overruled it, if it is in our index
+    by_text     TEXT,                 -- REPORTED: its name as printed
+    PRIMARY KEY (citing_id, cited_id)
+);
+CREATE INDEX IF NOT EXISTS overrulings_cited ON overrulings(cited_id);
 CREATE INDEX IF NOT EXISTS treatments_cited ON treatments(cited_id);
 CREATE INDEX IF NOT EXISTS treatments_citing ON treatments(citing_id);
 CREATE TABLE IF NOT EXISTS coverage (

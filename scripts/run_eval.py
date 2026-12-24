@@ -41,7 +41,7 @@ def main() -> None:
             else:
                 a["real_found"].append(m.status == "MATCHED" and m.case_id == r["case_id"])
             if r["kind"] == "overruled":
-                a["overruled_flag"].append(bool(t and t.status == "OVERRULED_NOTED"))
+                a["overruled_flag"].append(bool(t and t.status in ("OVERRULED_NOTED", "PARTLY_OVERRULED_NOTED")))
             if r["kind"] == "real":
                 a["false_neg_flag"].append(bool(t and t.status in NEG))
     with open("eval/results.jsonl", "w", encoding="utf-8") as f:
@@ -61,7 +61,7 @@ def main() -> None:
             continue
         bad = (r["kind"] in ("made_up", "altered") and res["match"] == "MATCHED") or \
               (r["kind"] in ("real", "overruled") and not (res["match"] == "MATCHED" and res["case_id"] == r["case_id"])) or \
-              (r["kind"] == "overruled" and res["treatment"] != "OVERRULED_NOTED") or \
+              (r["kind"] == "overruled" and res["treatment"] not in ("OVERRULED_NOTED", "PARTLY_OVERRULED_NOTED")) or \
               (r["kind"] == "real" and res["treatment"] in NEG)
         if bad:
             print(f"  {res['id']} {r['kind']:9} {res['match']:9} {res['treatment']} | {r['citation'][:80]} | {res['reason'][:90]}")

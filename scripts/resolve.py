@@ -12,19 +12,34 @@ Usage: python scripts/resolve.py
 from __future__ import annotations
 
 import os
+import sqlite3
 import sys
 from collections import Counter
+from concurrent.futures import ProcessPoolExecutor
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 from stillstands.aliases import learn_aliases  # noqa: E402
 from stillstands.cites import extract  # noqa: E402
 from stillstands.db import connect  # noqa: E402
 from stillstands.match import case_name, court_hint, match_citation  # noqa: E402
-from stillstands.names import split_parties, tokens  # noqa: E402
+from stillstands.names import norm, split_parties, tokens  # noqa: E402
+
+
+DB = os.getenv("LAW_DB", "data/law.db")
+
+
+def _match(raws: list[str]) -> list[tuple[str, str | None, str]]:
+    con = sqlite3.connect(f"file:{DB}?mode=ro", uri=True)
+    return [(r.status, r.case_id, r.how) for r in (match_citation(con, raw, trusted=True) for raw in raws)]
 
 
 def main() -> None:
-    con = connect()
+    con = connect(DB)
+    # The normalised names follow names.py, so refresh them first.
+    con.executemany("UPDATE cases SET pet_norm=?, res_norm=? WHERE id=?", [
+        (norm(p or split_parties(t)[0]), norm(r or split_parties(t)[1]), i)
+        for i, p, r, t in con.execute("SELECT id, petitioner, respondent, title FROM cases").fetchall()])
+    con.execute("INSERT INTO cases_fts(cases_fts) VALUES ('rebuild')")
     con.execute("DELETE FROM aliases")
     con.execute("DELETE FROM cited_elsewhere")
     con.execute("UPDATE treatments SET cited_id = NULL WHERE evidence_type = 'case_law_cited'")
@@ -39,16 +54,21 @@ def main() -> None:
     how = Counter()
     sc_total = sc_matched = 0
     unresolved = []
+    con.commit()
+    different = sorted({raw for _, raw in rows})
+    parts = [different[i:i + 200] for i in range(0, len(different), 200)]
+    with ProcessPoolExecutor(10) as pool:
+        found = {raw: r for part, got in zip(parts, pool.map(_match, parts)) for raw, r in zip(part, got)}
     for rid, raw in rows:
-        r = match_citation(con, raw)
+        status, case_id, by = found[raw]
         sc = court_hint(raw) == "SC"
         sc_total += sc
-        if r.status == "MATCHED":
-            con.execute("UPDATE treatments SET cited_id=? WHERE rowid=?", (r.case_id, rid))
-            how[r.how] += 1
+        if status == "MATCHED":
+            con.execute("UPDATE treatments SET cited_id=? WHERE rowid=?", (case_id, rid))
+            how[by] += 1
             sc_matched += sc
         else:
-            how[r.status] += 1
+            how[status] += 1
             unresolved.append(rid)
     for rid in unresolved:
         citing, raw = con.execute(

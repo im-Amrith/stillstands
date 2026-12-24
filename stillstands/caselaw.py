@@ -21,6 +21,7 @@ Written from the extracted text of the 2025 reports. What the text looks like:
 from __future__ import annotations
 
 import re
+from collections.abc import Iterable
 from dataclasses import dataclass
 
 from .labels import LABEL_STEMS, canonical
@@ -48,8 +49,9 @@ _GROUP_END = re.compile(
 
 # Older reports (2018-19) may end a list without the full stop: '– relied on' then the next block.
 _GROUP_END_OLD = re.compile(
-    r"(?:\s[–—-]|\s?[–—])\s*([A-Za-z][a-z]+(?:[ ,/&']+[a-z]+){0,5}?)\s*(\([^()]{0,300}\))?\s*(?:\.(?=\s*$|\s+\S)|$)"
+    r"(?:\s[–—-]|\s?[–—]|(?<=\d)-(?=\s))\s*([A-Za-z][a-z]+(?:[ ,/&']+(?:[a-z]+|Overruled|Relied|On|To)){0,5}?)\s*(\([^()]{0,300}\))?\s*(?:\.(?=\s*$|\s+\S)|$)"
 )
+_PARTIES = re.compile(r"\s(?:v\.?|vs\.?|versus)\s", re.I)
 _PARTY_YEAR = re.compile(r"\s(?:v\.?|vs\.?|versus)\s.*\b(?:18|19|20)\d{2}\b", re.I)
 
 UNLABELLED = "unlabelled"
@@ -73,18 +75,18 @@ class Unterminated(Exception):
     """Found the heading but could not find where the section ends."""
 
 
-def extract_text(pdf_path: str, max_pages: int | None = 40) -> str:
+def extract_text(pdf_path: str, max_pages: int | None = 60) -> str:
     """Body text of the first pages, running headers removed, pages joined by '\\f'."""
     import pymupdf
 
-    out = []
     with pymupdf.open(pdf_path) as doc:
         n = len(doc) if max_pages is None else min(max_pages, len(doc))
-        for i in range(n):
-            blocks = doc[i].get_text("blocks", sort=True)
-            body = [b[4] for b in blocks if b[6] == 0 and b[1] >= HEADER_BOTTOM]
-            out.append("".join(body))
-    return PAGE_BREAK.join(out)
+        return body_text([[(b[1], b[4]) for b in doc[i].get_text("blocks", sort=True) if b[6] == 0] for i in range(n)])
+
+
+def body_text(pages: list[list[tuple[float, str]]]) -> str:
+    """Pages of (y, text) blocks as one text, without the running headers."""
+    return PAGE_BREAK.join("".join(t for y, t in page if y >= HEADER_BOTTOM) for page in pages)
 
 
 def _split_cases(group: str) -> list[str]:
@@ -191,37 +193,40 @@ def parse_case_law(text: str) -> list[Link]:
 # ---------------------------------------------------------------------------------------
 BLOCK_SEP = "\x1e"
 _OLD_STOP = re.compile(
-    r"^\s*(?:[A-Z][A-Z .&/-]*JURISDICTION\b|Case Law Reference\s*$|The Judgment of the Court|"
-    r"JUDGMENT\s*$|The following Judgments?|ORDER\s*$)",
-    re.I,
+    # The jurisdiction line is in capitals: 'not have jurisdiction to ...' is ordinary prose.
+    r"^\s*(?:[A-Z][A-Z .&/-]*JURISDICTION\b|(?i:Case Law Reference\s*$|The Judgment of the Court|"
+    r"JUDGMENT\s*$|The following Judgments?|ORDER\s*$))"
 )
 _MARGIN = re.compile(r"^\s*[A-H]\s*$")
 _HEADERISH = re.compile(r"^\s*(?:\d{1,4}\s*)?(?:SUPREME COURT REPORTS|\[\d{4}\][^\n]*S\.C\.R\.)", re.I)
 
 
-def extract_old_headnotes(pdf_path: str, max_pages: int = 20) -> str:
+def old_headnotes(pages: Iterable[list[tuple[float, str]]], no_stop: int = 20) -> str:
     """Headnote blocks of an old-layout report: blocks joined by '\\x1e\\n', pages by '\\f'.
-    Stops at the jurisdiction line / Case Law Reference table."""
+
+    `pages`: the text blocks (y, text) of each page. Constitution Bench headnotes can run past 60 pages, so we read on to
+    the jurisdiction line or the Case Law Reference table. If neither is ever found, only the first `no_stop` pages count."""
+    pages_out = []
+    for page in pages:
+        keep, stop = [], False
+        for _, t in page:
+            if _OLD_STOP.match(t):
+                stop = True
+                break
+            if _MARGIN.match(t) or _HEADERISH.match(t) or re.fullmatch(r"\s*\d{1,4}\s*", t):
+                continue
+            keep.append(t.strip())
+        pages_out.append((BLOCK_SEP + "\n").join(keep))
+        if stop:
+            return PAGE_BREAK.join(pages_out)
+    return PAGE_BREAK.join(pages_out[:no_stop])
+
+
+def extract_old_headnotes(pdf_path: str) -> str:
     import pymupdf
 
-    pages_out = []
     with pymupdf.open(pdf_path) as doc:
-        for i in range(min(max_pages, len(doc))):
-            keep, stop = [], False
-            for b in doc[i].get_text("blocks", sort=True):
-                if b[6] != 0:
-                    continue
-                t = b[4]
-                if _OLD_STOP.match(t):
-                    stop = True
-                    break
-                if _MARGIN.match(t) or _HEADERISH.match(t) or re.fullmatch(r"\s*\d{1,4}\s*", t):
-                    continue
-                keep.append(t.strip())
-            pages_out.append((BLOCK_SEP + "\n").join(keep))
-            if stop:
-                break
-    return PAGE_BREAK.join(pages_out)
+        return old_headnotes([(b[1], b[4]) for b in p.get_text("blocks", sort=True) if b[6] == 0] for p in doc)
 
 
 def _ends_with_label(flat: str) -> bool:
@@ -229,6 +234,30 @@ def _ends_with_label(flat: str) -> bool:
     for m in _GROUP_END_OLD.finditer(flat):
         pass
     return bool(m and m.end() >= len(flat.rstrip()) - 1 and LABEL_STEMS.match(m.group(1)))
+
+
+# Where prose stops and a list can start: after '[Para 127][1239-A-H]' or a full stop that ends a sentence.
+_PROSE_END = re.compile(r"\]\s*(?=[A-Z*])|(?<=[a-z0-9)]{3})\.\s+(?=(?:\d+(?:\.\d+)*\.?\s+)?[A-Z*])")
+
+
+def _embedded(flat: str, pages: list[int], start_page: int) -> list[Link]:
+    """Case lists inside a block that also holds headnote prose: '... [Para 127] X v. Y (2019) 3 SCC 641 - overruled. 1.4 After'."""
+    out: list[Link] = []
+    for l in _groups(flat, pages, start_page, known_only=True, keep_tail=False, pattern=_GROUP_END_OLD):
+        case = l.cited_raw
+        v = _PARTIES.search(case)
+        if not v or not _CITE_LIKE.search(case, v.end()):
+            continue
+        cut = max((m.end() for m in _PROSE_END.finditer(case, 0, v.start())), default=0)
+        case = case[cut:].strip(" *")
+        v = _PARTIES.search(case)
+        # A petitioner of more than 14 words is still prose, not a name.
+        if not v or len(case[:v.start()].split()) > 14 or len(case) > 400:
+            continue
+        ev = l.evidence_text
+        at = ev.find(case)
+        out.append(Link(case, l.label, l.label_raw, l.page, ev[at:] if at >= 0 else ev))
+    return out
 
 
 def parse_old_headnotes(text: str) -> list[Link]:
@@ -255,6 +284,8 @@ def parse_old_headnotes(text: str) -> list[Link]:
                 i += 1
         if listy and _ends_with_label(flat):
             links += _groups(flat, pages, pno, known_only=True, keep_tail=False, pattern=_GROUP_END_OLD)
+        elif _CITE_LIKE.search(flat):
+            links += _embedded(flat, pages, pno)
         i += 1
     if not links:
         raise NoSection()

@@ -2,7 +2,8 @@
 
 Wording rules (CLAUDE.md):
 - Say what the source says: 'Noted as overruled in X (year)'.
-- Name X as the overruling case only if X's own text holds that it overrules (judgment_text holding).
+- Name X as the overruling case only if X's own text says so, or a later judgment says X did it. Else 'noted as overruled in X'.
+- An 'overruled' label counts only if it is the Court's. From a dissent, or if we cannot tell: a caution that says so.
 - NONE_FOUND reads 'No negative treatment found in the years we cover (...)', never 'good law'.
 - Negative labels other than 'overruled' are shown exactly as printed.
 - If one report prints conflicting labels for a case, both are shown and the negative one sets the status.
@@ -14,9 +15,8 @@ import re
 import sqlite3
 
 from . import labels as L
-from .bodytext import _name_re, short_names
 from .contracts import Evidence, Treatment
-from .match import case_name
+from .judgment import split_sentences
 
 PDF_URL = "https://indian-supreme-court-judgments.s3.amazonaws.com/data/pdf/year={y}/english/{id}_EN.pdf#page={p}"
 
@@ -27,43 +27,39 @@ _STATUS = {
 
 
 # 'We disagree with and overrule the judgment of the majority on this aspect.'
-_SCOPE = re.compile(r"overrul\w*[^.;]{0,160}?\b(?:(on this (?:aspect|point))|"
-                    r"(to (?:this|that|the|such|an) extent|in ?so ?far as))", re.I)
+_ASPECT = re.compile(r"\b(on this (?:aspect|point))\b", re.I)
 
 
-def _cap(s: str, n: int = 420) -> str:
-    """Keep the end of a very long sentence: that is where the overruling words are."""
-    return s if len(s) <= n else "… " + s[-n:].split(" ", 1)[-1]
+def _name(con: sqlite3.Connection, case_id: str) -> str:
+    t, y = con.execute("SELECT title, year FROM cases WHERE id=?", (case_id,)).fetchone()
+    return f"{t} ({y})"
 
 
-# Sentence breaks: not after initials ('K.S. Puttaswamy') or 'v.'. The reports often drop the space.
-_BREAK = re.compile(r"(?<=[a-z0-9)\]”\"])(?<!\bv)(?<!\bvs)[.;?!]+(?=\s*[A-Z(“\"]|\s*$|\s+\d)")
-
-# Operative forms only: 'is/are/stand (hereby) overruled', 'we ... overrule'. Not 'X overruled Y' (history).
-_OPERATIVE = re.compile(r"\b(?:is|are|stands?|hereby|thus|accordingly|partly|partially)\s+(?:\w+\s+)?overruled\b|"
-                        r"\bwe\b[^.;]{0,80}\boverrule\b", re.I)
-_ARGUED = re.compile(r"\b(?:ought to|should|whether|why|submit\w*|contend\w*|argu\w*|urged|not (?:be )?overruled|overruled (?:in|by) (?!us\b|this\b))\b", re.I)
-
-
-def holding_sentence(text: str, names: list[str]) -> str | None:
-    """The sentence in which this passage overrules THIS case, verbatim, or None.
-
-    The sentence must name the case, or follow a sentence that names it while naming no other case.
-    A passage that is merely near the name can be about a different case ('SMS Tea stands overruled'
-    in a paragraph that also cites Garware)."""
-    cuts = [0] + [m.end() for m in _BREAK.finditer(text)] + [len(text)]
-    sents = [text[a:b].strip() for a, b in zip(cuts, cuts[1:]) if text[a:b].strip()]
-    pats = [_name_re(n) for n in names]
-    for k in range(len(sents) - 1, -1, -1):
-        s = sents[k]
-        if not _OPERATIVE.search(s) or _ARGUED.search(s):
-            continue
-        if any(p.search(s) for p in pats):
-            return _cap(s)
-        other_case = re.search(r"\(supra\)|\bv\.|\bversus\b", s)
-        if not other_case and k and any(p.search(sents[k - 1]) for p in pats):
-            return _cap(s)
-    return None
+def _overruled(con: sqlite3.Connection, e: Evidence, o: sqlite3.Row | None, partly: bool) -> tuple[str, str, str | None]:
+    """(status, summary, the judgment that overruled it) for one printed 'overruled' label."""
+    who = f"{e.citing_title} ({e.citing_year})"
+    if o and o["opinion"] == "dissent":
+        return ("CAUTION_NOTED", f"A dissenting judge would have overruled this, in {who}, p. {e.page}. "
+                                 "A dissent is not the Court's decision.", None)
+    if not o or o["opinion"] != "court":
+        why = f" ({o['opinion_why']})" if o and o["opinion_why"] else ""
+        return ("CAUTION_NOTED", f'Marked "{e.label_raw}" in {who}, p. {e.page}, but we could not tell whether that was the '
+                                 f"majority's view{why}. Check that page.", None)
+    said = split_sentences(o["sentence"])[-1] if o["sentence"] else ""
+    if re.match(r"(?:The (?:same|said)|It|That|This|They)\b", said):
+        said = o["sentence"]                     # needs the sentence before it to make sense
+    quote = f' (p. {o["page"]}): "{said}"' if said else "."
+    aspect = _ASPECT.search(said)
+    limit = f" {aspect.group(1).lower()}" if aspect else " in part" if partly or o["partial"] else ""
+    status = "PARTLY_OVERRULED_NOTED" if limit == " in part" else "OVERRULED_NOTED"
+    if o["kind"] == "REPORTED" and o["by_id"]:
+        return status, f"Overruled{limit} by {_name(con, o['by_id'])}, as {who} records{quote}", o["by_id"]
+    if o["kind"] == "REPORTED" and said:
+        by = f", which says {o['by_text']} overruled it" if o["by_text"] else ", which says it was overruled earlier"
+        return status, f"Noted as overruled{limit} in {who}{by}{quote}", None
+    if o["kind"] == "SELF" and said:
+        return (status, f"Noted as overruled{limit} in {who}. The report of that judgment says it overrules it{quote}", e.citing_id)
+    return status, f"Noted as overruled{limit} in {who}.", None
 
 
 def _years(con: sqlite3.Connection) -> tuple[list[int], list[int]]:
@@ -111,47 +107,49 @@ def get_treatment(con: sqlite3.Connection, case_id: str) -> Treatment:
     ev.sort(key=lambda e: (L.SEVERITY[e.category], e.evidence_type != "case_law_cited", -e.citing_year))
     cover = years_text(years, partial)
     printed = [e for e in ev if e.evidence_type == "case_law_cited"]
-    holdings = [e for e in ev if e.evidence_type == "judgment_text" and e.category == L.OVERRULED]
-    if not printed and holdings:
-        # Text-only hits are not enough to call a case overruled: in a sample they mixed real
-        # overrulings with quotes of older judgments, history ('stands overruled by Z') and
-        # the wrong case. A person reads the passage.
-        h = holdings[0]
-        return Treatment(status="CAUTION_NOTED", evidence=ev, years_covered=years, partial_years=partial,
-                         summary=f"The text of {h.citing_title} ({h.citing_year}) uses overruling words "
-                                 f"near this case (p. {h.page}); its case list does not label it. "
-                                 f"Check the passage.")
+    said = {r["citing_id"]: r for r in _rows(con, case_id)}
     if not printed:
+        text = [r for r in said.values() if r["sentence"] and r["opinion"] != "dissent"]
+        if text:
+            # Words in a judgment, but no printed label backs them up: a person reads the sentence. The earliest is the source.
+            r = min(text, key=lambda r: (r["kind"] != "SELF", con.execute("SELECT year FROM cases WHERE id=?", (r["citing_id"],)).fetchone()[0]))
+            return Treatment(status="CAUTION_NOTED", evidence=ev, years_covered=years, partial_years=partial,
+                             summary=f"The text of {_name(con, r['citing_id'])} says this case is overruled (p. {r['page']}), but its case "
+                                     f"list does not mark it so. Check the passage: \"{r['sentence']}\"")
         if not any(y >= case_year for y in years):
             return Treatment(status="NOT_COVERED", years_covered=years, partial_years=partial,
                              summary=f"No later judgments in the years we cover ({cover}).")
         return Treatment(status="NONE_FOUND", years_covered=years, partial_years=partial, evidence=ev,
                          summary=f"No negative treatment found in the years we cover ({cover}).")
-    top = printed[0]
-    status = _STATUS[top.category]
-    who = f"{top.citing_title} ({top.citing_year})"
-    if top.category == L.OVERRULED:
-        summary = f"Noted as overruled in {who}."
-    elif top.category == L.PARTLY_OVERRULED:
-        summary = f"Noted as partly overruled in {who}."
-    else:
-        summary = f'Marked "{top.label_raw}" in {who}.'
-    overruling = None
-    holding = [e for e in ev if e.evidence_type == "judgment_text" and e.category == L.OVERRULED
-               and e.citing_id == top.citing_id]
-    names = list({n for r in rows if r[0] == top.citing_id for n in short_names(r[9], case_name(r[9]))})
-    said = [(e, s) for e in holding if (s := holding_sentence(e.text, names))]
-    if top.category in (L.OVERRULED, L.PARTLY_OVERRULED) and said:
-        overruling = top.citing_id
-        op, sentence = max(said, key=lambda x: x[0].page or 0)   # the operative holding, not the headnote
-        scope = _SCOPE.search(sentence)
-        if scope and top.category == L.OVERRULED:
-            limit = scope.group(1).lower() if scope.group(1) else "to a stated extent"
-            summary = summary.replace(" overruled in ", f" overruled {limit} in ", 1)
-        summary += f' The report of that judgment says it overrules it (p. {op.page}): "{sentence}"'
+    # An 'overruled' label counts only if it is the Court's. Best first: the judgment that says it overrules the case,
+    # then one that names the judgment that did, then a bare label; newest first.
+    options = []
+    for e in printed:
+        if e.category not in (L.OVERRULED, L.PARTLY_OVERRULED):
+            continue
+        o = said.get(e.citing_id)
+        status, summary, by = _overruled(con, e, o, e.category == L.PARTLY_OVERRULED)
+        kind = {"SELF": 0, "REPORTED": 1 if o and o["by_id"] else 3}.get(o["kind"], 2) if o else 4
+        options.append(((status == "CAUTION_NOTED", kind, L.SEVERITY[e.category], -e.citing_year), e, status, summary, by))
+    options.sort(key=lambda x: x[0])
+    others = [e for e in printed if e.category not in (L.OVERRULED, L.PARTLY_OVERRULED)]
+    top, status, summary, overruling = None, None, "", None
+    if options:
+        _, top, status, summary, overruling = options[0]
+    if others and (top is None or status == "CAUTION_NOTED" and others[0].category in (L.DOUBTED, L.NEGATIVE)):
+        first = others[0]
+        text = f'Marked "{first.label_raw}" in {first.citing_title} ({first.citing_year}).'
+        summary, top, status, overruling = f"{text} {summary}".strip(), first, _STATUS[first.category], None
     also = list(dict.fromkeys(e.label_raw for e in printed
                               if e.citing_id == top.citing_id and e.category == L.POSITIVE))
     if also:
         summary += " The same report also marks it " + ", ".join(f'"{x}"' for x in also) + ": both are shown."
+    ev.sort(key=lambda e: e is not top)          # the row behind the summary comes first
     return Treatment(status=status, summary=summary, overruling_case=overruling, evidence=ev,
                      years_covered=years, partial_years=partial)
+
+
+def _rows(con: sqlite3.Connection, case_id: str) -> list[sqlite3.Row]:
+    cur = con.cursor()
+    cur.row_factory = sqlite3.Row
+    return cur.execute("SELECT * FROM overrulings WHERE cited_id=? AND citing_id != ?", (case_id, case_id)).fetchall()

@@ -1,7 +1,7 @@
 """Score eval/blind20.jsonl ONCE and freeze the result. No LLM.
 
 --check validates the format without running the matcher, so nobody learns anything from it.
-Usage: python scripts/run_blind20.py [--check]
+Usage: python scripts/run_blind20.py [--check | --after-fixes]
 """
 from __future__ import annotations
 
@@ -13,7 +13,7 @@ import sys
 from datetime import datetime
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
-ROWS, OUT = "eval/blind20.jsonl", "eval/blind20_results.json"
+ROWS, OUT, AFTER = "eval/blind20.jsonl", "eval/blind20_results.json", "eval/blind20_after_fixes.json"
 CODE = ["match.py", "names.py", "cites.py", "aliases.py", "treatment.py", "labels.py"]
 NEG = {"OVERRULED_NOTED", "PARTLY_OVERRULED_NOTED"}
 
@@ -71,6 +71,17 @@ def main() -> None:
     rows = load()
     if "--check" in sys.argv:
         print("format OK, 20 rows. Not scored.")
+        return
+    if "--after-fixes" in sys.argv:
+        # The rows have been seen by now: this is a regression check, never "the blind result".
+        import sqlite3
+
+        r = {"label": "Blind 20, after fixes, not blind", "run_at": datetime.now().astimezone().isoformat(timespec="seconds"),
+             **score(sqlite3.connect("file:data/law.db?mode=ro", uri=True), rows)}
+        json.dump(r, open(AFTER, "w", encoding="utf-8", newline="\n"), ensure_ascii=False, indent=1)
+        print(json.dumps({k: v for k, v in r.items() if k != "rows"}, indent=1))
+        for x in r["rows"]:
+            print(x["id"], x["truth"], x["match"], x["treatment"], "|", x["citation"][:70], "|", (x["summary"] or x["reason"] or "")[:150])
         return
     if os.path.exists(OUT):
         sys.exit(f"{OUT} exists: the blind set has already been run once. Report that result as it is.")

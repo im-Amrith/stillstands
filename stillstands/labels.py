@@ -20,7 +20,9 @@ FIXES = {
     "dsitinguished": "distinguished", "distinguised": "distinguished", "referred on": "referred to",
     "referred": "referred to", "relied upon": "relied on", "held, not good law": "held not good law",
     "partially overruled": "partly overruled", "held overruled": "overruled",
-    "overruled to an extent": "partly overruled", "requires reconsideration": "requires to be reconsidered",
+    "overruled to an extent": "partly overruled", "overruled to that extent": "partly overruled",
+    "stood overruled": "overruled", "stands overruled": "overruled", "stand overruled": "overruled",
+    "expressly overruled": "overruled", "specifically overruled": "overruled", "stood partly overruled": "partly overruled", "requires reconsideration": "requires to be reconsidered",
     "held approved": "approved",
     "relied to": "relied on", "relied": "relied on", "followed on": "followed",
     "held per in curium": "held per incuriam", "held per in curiam": "held per incuriam",
@@ -78,7 +80,7 @@ LABEL_STEMS = re.compile(
     r"approved|affirmed|impliedly|doubted|explained|clarified|held|per incuriam|reconsidered|"
     r"requires|disapproved|not\b|discussed|considered|cited|applied|inapplicable|modified|"
     r"reversed|upheld|set aside|recalled|corrected|concurred|bad in law|correct law|"
-    r"minority|need not|to be revisited|dissented)",
+    r"stood overruled|stands? overruled|expressly|specifically|stood partly|minority|need not|to be revisited|dissented)",
     re.I,
 )
 

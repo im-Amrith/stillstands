@@ -1,12 +1,12 @@
 {
- "saved_at": "2026-12-24T18:41:03+00:00",
- "seconds": 4.2,
+ "saved_at": "2026-12-24T20:16:30+00:00",
+ "seconds": 6.5,
  "events": [
   {
    "agent": "Reader",
    "status": "done",
    "detail": "3 citations",
-   "seconds": 1.2
+   "seconds": 1.38
   },
   {
    "agent": "Compliance",
@@ -18,25 +18,25 @@
    "agent": "Authority",
    "status": "done",
    "detail": "2 of 3 matched, 1 flagged",
-   "seconds": 0.05
+   "seconds": 0.12
   },
   {
    "agent": "Quote",
    "status": "done",
    "detail": "1 quote and 2 claims checked",
-   "seconds": 2.01
+   "seconds": 3.32
   },
   {
    "agent": "Challenger",
    "status": "done",
    "detail": "6 findings kept, 0 dropped, 0 doubted",
-   "seconds": 0.89
+   "seconds": 1.56
   },
   {
    "agent": "Reporter",
    "status": "done",
    "detail": "6 findings",
-   "seconds": 0.01
+   "seconds": 0.05
   }
  ],
  "report": {
@@ -71,19 +71,7 @@
      "status": "NONE_FOUND",
      "summary": "No negative treatment found in the years we cover (2018-2026; 2026 partial).",
      "overruling_case": null,
-     "evidence": [
-      {
-       "citing_id": "2019_13_695_720",
-       "citing_title": "SHIV KUMAR & ANR. versus UNION OF INDIA & ORS.",
-       "citing_year": 2019,
-       "label_raw": "judgment text: mention",
-       "category": "NEUTRAL",
-       "evidence_type": "judgment_text",
-       "page": 6,
-       "text": "Rakesh Sharma (2019) 6 SCC 162 – referred to. Case Law Reference [2017] 4 SCR 232 overruled Para 3 [1996] 1 SCR 683 referred to Para 6 (a) [1995] 5 Suppl.",
-       "pdf_url": "https://indian-supreme-court-judgments.s3.amazonaws.com/data/pdf/year=2019/english/2019_13_695_720_EN.pdf#page=6"
-      }
-     ],
+     "evidence": [],
      "years_covered": [
       2018,
       2019,
@@ -230,11 +218,11 @@
     "citation_id": "c1",
     "basis": "llm",
     "source": "VINEETA SHARMA versus RAKESH SHARMA & ORS. [2020] 10 S.C.R. 135, PDF p. 102",
-    "reason": "The judgment says a father's survival is not required for a daughter’s claim. (An AI compared 4 passages, not the whole judgment.)",
+    "reason": "The passage states the opposite of the claim. (An AI compared 4 passages, not the whole judgment.)",
     "source_text": "(iii) Since the right in coparcenary is by birth, it is not necessary that father coparcener should be living as on 09.09.2005.",
     "source_url": "https://indian-supreme-court-judgments.s3.amazonaws.com/data/pdf/year=2020/english/2020_10_135_237_EN.pdf#page=102",
     "challenge": "UPHELD",
-    "challenge_reason": "The source text states that the father's survival is 'not necessary', directly contradicting the draft's claim that the Court held it was required."
+    "challenge_reason": "The source text states it is 'not necessary' for the father to be alive, directly contradicting the draft's claim that the Court held a daughter can claim a share 'only if' the father was alive."
    },
    {
     "id": "c1-treatment",
@@ -264,11 +252,11 @@
     "citation_id": "c3",
     "basis": "llm",
     "source": "THE STATE OF KERALA versus K. AJITH & ORS. [2021] 6 S.C.R. 774, PDF p. 60",
-    "reason": "The passage affirms that no one is above the ordinary law of the land. (An AI compared 4 passages, not the whole judgment.)",
+    "reason": "The passage affirms the general statement cited. (An AI compared 4 passages, not the whole judgment.)",
     "source_text": "56. Privileges and immunities are not gateways to claim exemptions from the general law of the land, particularly as in this case, the criminal law which governs the action of every citizen.",
     "source_url": "https://indian-supreme-court-judgments.s3.amazonaws.com/data/pdf/year=2021/english/2021_6_774_849_EN.pdf#page=60",
     "challenge": "UPHELD",
-    "challenge_reason": "The source text supports the finding by stating that privileges are not gateways to claim exemptions from the general law of the land."
+    "challenge_reason": "The source text supports the general principle that privileges do not exempt one from the general law of the land, aligning with the draft's description of the citation."
    },
    {
     "id": "c3-treatment",

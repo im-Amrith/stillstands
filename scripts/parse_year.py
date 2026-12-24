@@ -12,9 +12,10 @@ import sys
 from collections import Counter
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
-from stillstands.caselaw import (NoSection, Unterminated, extract_old_headnotes, extract_text,  # noqa: E402
-                                 parse_case_law, parse_old_headnotes)
+from stillstands.caselaw import (NoSection, Unterminated, body_text, extract_old_headnotes, extract_text,  # noqa: E402
+                                 old_headnotes, parse_case_law, parse_old_headnotes)
 from stillstands.db import connect  # noqa: E402
+from cache_text import OUT, load  # noqa: E402
 
 
 def parse_year(con, year: int, pdf_dir: str | None = None) -> None:
@@ -27,6 +28,7 @@ def parse_year(con, year: int, pdf_dir: str | None = None) -> None:
         f"DELETE FROM treatments WHERE evidence_type='case_law_cited' AND citing_id IN "
         f"({','.join('?' * len(ids))})", ids,
     )
+    texts = load(year) if (OUT / f"{year}.pkl").exists() else {}      # scripts/cache_text.py, much faster
     stats = Counter()
     labels = Counter()
     fails: list[tuple[str, str]] = []
@@ -35,12 +37,13 @@ def parse_year(con, year: int, pdf_dir: str | None = None) -> None:
         if not con.execute("SELECT 1 FROM cases WHERE id=?", (cid,)).fetchone():
             stats["citing_not_in_index"] += 1
         try:
+            d = texts.get(cid)
             try:
-                links = parse_case_law(extract_text(f))
+                links = parse_case_law(body_text(d["blocks"][:60]) if d else extract_text(f))
                 stats["layout_new"] += 1
             except NoSection:
                 # Older print layout: case lists at the end of headnote paragraphs.
-                links = parse_old_headnotes(extract_old_headnotes(f))
+                links = parse_old_headnotes(old_headnotes(d["blocks"]) if d else extract_old_headnotes(f))
                 stats["layout_old"] += 1
         except NoSection:
             stats["no_section"] += 1
@@ -77,6 +80,6 @@ def parse_year(con, year: int, pdf_dir: str | None = None) -> None:
 
 
 if __name__ == "__main__":
-    con = connect()
+    con = connect(os.getenv("LAW_DB", "data/law.db"))
     for y in sys.argv[1:]:
         parse_year(con, int(y))

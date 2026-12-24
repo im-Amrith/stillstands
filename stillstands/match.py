@@ -3,7 +3,7 @@
 Order:
  1. Exact report keys: SCR (cases.citation), INSC (cases.nc), then SCC / AIR / SCC OnLine / INSC
     via the aliases table (parallel citations learned from Case Law Cited lists).
-    If a key resolves but the party names given clearly disagree, it is POSSIBLE, not MATCHED.
+    MATCHED only if both party names given agree with that case; otherwise POSSIBLE, naming the case the citation belongs to.
  2. Both party names (+ year if given). One side only -> POSSIBLE. Never a nearest match.
  3. Not in our index but printed in some judgment's Case Law Cited list -> POSSIBLE,
     "Not in our index, but cited in X (year)".
@@ -16,7 +16,8 @@ import sqlite3
 from dataclasses import dataclass, field
 
 from .cites import extract
-from .names import split_parties, tokens
+from .names import split_parties, tokens, versus
+from .parties import AGREE, DIFFERS, compare, compare_pair, side, word_counts
 
 NOT_FOUND_TEXT = ("Not found in our index of Supreme Court Reports. It may still be real. "
                   "Check manually.")
@@ -49,7 +50,8 @@ class Result:
 
 
 def case_name(raw: str) -> str:
-    m = _NAME_END.search(raw)
+    v = versus(raw)
+    m = _NAME_END.search(raw, v.end() if v else 0)      # a number in the first party's name does not end it
     return (raw[: m.start()] if m else raw).strip(" ,;:")
 
 
@@ -109,25 +111,37 @@ def _fts_terms(qp: list[str], qr: list[str]) -> str:
     return " OR ".join(f'"{t}"' for t in terms)
 
 
+# The printed party names. Some rows only have a title: the normalised names are used then.
+_PET = "CASE WHEN c.petitioner != '' THEN c.petitioner ELSE c.pet_norm END"
+_RES = "CASE WHEN c.respondent != '' THEN c.respondent ELSE c.res_norm END"
+
+
 def match_names(con: sqlite3.Connection, pet: str, res: str, years: set[int] | None = None) -> Result:
     qp, qr = tokens(pet), tokens(res)
     if not qp or not qr:
         return Result("NOT_FOUND", reason=NOT_FOUND_TEXT + " (Both party names are needed to match by name.)")
     rows = con.execute(
-        "SELECT c.id, c.pet_norm, c.res_norm, c.year, c.tar_year FROM cases_fts f "
+        f"SELECT c.id, {_PET}, {_RES}, c.year, c.tar_year FROM cases_fts f "
         "JOIN cases c ON c.rowid = f.rowid WHERE cases_fts MATCH ? ORDER BY f.rank LIMIT 400",
         (f"{{pet_norm res_norm}} : ({_fts_terms(qp, qr)})",),
     ).fetchall()
-    strong, wrong_year, partial = [], [], []
+    q, df = (side(pet), side(res)), word_counts(con)
+    strong, wrong_year, partial, exact, half = [], [], [], [], []
     for cid, cp, cr, y, ty in rows:
-        s1, s2 = _pair_scores(qp, qr, cp.split(), cr.split())
+        a, b = compare_pair(q, (side(cp), side(cr)), df, by_name=True)
         year_ok = not years or any(abs(yy - y) <= 1 or yy == ty for yy in years)
-        if s1 >= STRONG and s2 >= STRONG:
+        if a == b == AGREE:
             (strong if year_ok else wrong_year).append(cid)
-        elif max(s1, s2) >= STRONG:
+            if years and y in years and compare(q[0], side(cp), df, True) == compare(q[1], side(cr), df, True) == AGREE:
+                exact.append(cid)                # same year, same order of parties
+            elif years and (y in years or compare(q[0], side(cp), df, True) == compare(q[1], side(cr), df, True) == AGREE):
+                half.append(cid)                 # one of the two: enough to leave the choice to a person
+        elif AGREE in (a, b):
             partial.append(cid)
     if len(strong) == 1:
         return Result("MATCHED", strong[0], "names", reason="both parties and year agree")
+    if len(exact) == 1 and not half:
+        return Result("MATCHED", exact[0], "names", reason="both parties, their order and the year agree")
     if strong:
         return Result("POSSIBLE", candidates=strong[:5], how="names",
                       reason="several cases in our index share these party names")
@@ -172,7 +186,37 @@ def _cited_elsewhere(con: sqlite3.Connection, raw: str, keys, qp, qr) -> Result 
                   reason=f"Not in our index, but cited in {first[1]} ({first[2]}){more}.")
 
 
-def match_citation(con: sqlite3.Connection, raw: str) -> Result:
+def _printed_names_agree(con: sqlite3.Connection, cid: str, q) -> bool:
+    """Reports sometimes cite a judgment by a connected case's name. Accept a name pair that at least two reports print
+    for this very case."""
+    df, seen = word_counts(con), set()
+    for citing, raw in con.execute("SELECT DISTINCT citing_id, cited_raw FROM treatments WHERE cited_id=? AND "
+                                   "evidence_type='case_law_cited'", (cid,)):
+        pet, res = split_parties(case_name(raw))
+        if res and compare_pair(q, (side(pet), side(res)), df) == (AGREE, AGREE):
+            seen.add(citing)
+            if len(seen) > 1:
+                return True
+    return False
+
+
+def _belongs(con: sqlite3.Connection, cid: str, how: str, pet: str, res: str, q, c) -> Result:
+    title, cite = con.execute("SELECT title, citation FROM cases WHERE id=?", (cid,)).fetchone()
+    df = word_counts(con)
+    straight = [compare_pair((x, x), (y, y), df)[0] for x, y in zip(q, c)]
+    swapped = [compare_pair((x, x), (y, y), df)[0] for x, y in zip(q, c[::-1])]
+    best = max(straight, swapped, key=lambda t: t.count(AGREE))
+    off = [n for n, v in zip((pet, res), best) if v != AGREE] or [pet, res]
+    clear = DIFFERS in best
+    return Result("POSSIBLE", candidates=[cid], how=how,
+                  reason=f"This citation belongs to {title} {cite}. Your draft names {' v. '.join(dict.fromkeys(off))}."
+                         + ("" if clear else " The names are close, but we could not confirm they are the same.")
+                         + " Connected cases can share a citation, so check which case you mean.")
+
+
+def match_citation(con: sqlite3.Connection, raw: str, trusted: bool = False) -> Result:
+    """`trusted`: the entry is printed in a Supreme Court report's own case list. Its citation then counts even if one party
+    name differs (reports often use a connected case's name). A draft gets the strict rule."""
     keys = extract(raw)
     name = case_name(raw)
     has_parties = bool(_HAS_PARTIES.search(f" {name} "))
@@ -193,10 +237,23 @@ def match_citation(con: sqlite3.Connection, raw: str) -> Result:
         if qp and qr:
             cp, cr = con.execute("SELECT pet_norm, res_norm FROM cases WHERE id=?", (cid,)).fetchone()
             s1, s2 = _pair_scores(qp, qr, cp.split(), cr.split())
-            if s1 < CONTRADICT and s2 < CONTRADICT:
-                return Result("POSSIBLE", candidates=[cid], how=how,
-                              reason="the report citation points to a case in our index, "
-                                     "but the party names given do not match it")
+            if trusted:
+                if s1 < CONTRADICT and s2 < CONTRADICT:
+                    return Result("POSSIBLE", candidates=[cid], how=how, reason="the party names given do not match the citation")
+            else:
+                p, r = con.execute(f"SELECT {_PET}, {_RES} FROM cases c WHERE id=?", (cid,)).fetchone()
+                q, c = (side(pet), side(res)), (side(p), side(r))
+                if compare_pair(q, c, word_counts(con)) != (AGREE, AGREE) and not _printed_names_agree(con, cid, q):
+                    return _belongs(con, cid, how, pet, res, q, c)
+        elif not trusted and has_parties and (tokens(pet) or tokens(res)):
+            return Result("POSSIBLE", candidates=[cid], how=how, reason="only one party name could be read, so we could not confirm the case")
+        elif not trusted and not has_parties and tokens(name) and re.search(r"[A-Z][a-z]", name):
+            # One name only: it must fit one of the parties.
+            p, r = con.execute(f"SELECT {_PET}, {_RES} FROM cases c WHERE id=?", (cid,)).fetchone()
+            df = word_counts(con)
+            if all(compare(side(name), side(x), df) == DIFFERS for x in (p, r)):
+                q = (side(name), side(name))
+                return _belongs(con, cid, how, name, name, q, (side(p), side(r)))
         return Result("MATCHED", cid, how, reason=f"report citation ({kind})")
 
     if has_parties:

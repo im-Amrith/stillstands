@@ -5,7 +5,6 @@ from pathlib import Path
 import pytest
 
 from stillstands.aliases import learn_aliases
-from stillstands.bodytext import scan_pages
 from stillstands.cites import extract
 from stillstands.db import SCHEMA
 from stillstands.match import NOT_FOUND_TEXT, match_citation, match_names
@@ -85,7 +84,7 @@ def test_ambiguous_alias_is_dropped(con):
 
 def test_real_citation_with_wrong_names_is_not_matched(con):
     r = match_citation(con, "Prakash Joshi v. Municipal Board, Almora, (2009) 8 SCC 751")
-    assert r.status == "POSSIBLE" and r.case_id is None and "do not match" in r.reason
+    assert r.status == "POSSIBLE" and r.case_id is None and "This citation belongs to" in r.reason
 
 
 def test_swapped_parties_still_match(con):
@@ -137,32 +136,31 @@ def _add(con, citing, cited, label, etype="case_law_cited", text="source"):
                 " evidence_type) VALUES (?,?,?,?,?,?,?,?)", (citing, cited, "PV Narasimha Rao v. State (CBI/SPE)", label, label, 10, text, etype))
 
 
+def _held(con, citing, cited, kind="NOTED", sentence=None, page=None, opinion="court"):
+    con.execute("INSERT INTO overrulings(citing_id, cited_id, opinion, opinion_why, kind, sentence, page) VALUES (?,?,?,?,?,?,?)",
+                (citing, cited, opinion, "one opinion", kind, sentence, page))
+
+
 def test_overruled_wording_and_overruling_case(con):
     _add(con, "2024_3_462_584", "1998_2_870_1015", "overruled")
+    _held(con, "2024_3_462_584", "1998_2_870_1015")
     t = get_treatment(con, "1998_2_870_1015")
     assert t.status == "OVERRULED_NOTED" and t.overruling_case is None
     assert t.summary == "Noted as overruled in SITA SOREN versus UNION OF INDIA (2024)."
-    _add(con, "2024_3_462_584", "1998_2_870_1015", "overruled", "judgment_text",
-         "We have considered the reasoning in PV Narasimha Rao (supra). We disagree with and overrule "
-         "the judgment of the majority on this aspect.")
+    con.execute("DELETE FROM overrulings")
+    _held(con, "2024_3_462_584", "1998_2_870_1015", "SELF", "We have considered the reasoning in PV Narasimha Rao (supra). We disagree with "
+          "and overrule the judgment of the majority on this aspect.", 121)
     t = get_treatment(con, "1998_2_870_1015")
     assert t.overruling_case == "2024_3_462_584" and "report of that judgment says it overrules it" in t.summary
     assert t.summary.startswith("Noted as overruled on this aspect in SITA SOREN")
     assert '"We disagree with and overrule the judgment of the majority on this aspect."' in t.summary
 
 
-def test_overruling_sentence_about_another_case_is_not_used(con):
-    _add(con, "2024_3_462_584", "1998_2_870_1015", "overruled")
-    _add(con, "2024_3_462_584", "1998_2_870_1015", "overruled", "judgment_text",
-         "The view in PV Narasimha Rao (supra) was cited. The decision in SMS Tea (supra) stands overruled.")
-    t = get_treatment(con, "1998_2_870_1015")
-    assert t.status == "OVERRULED_NOTED" and t.overruling_case is None and "SMS Tea" not in t.summary
-
-
 def test_conflicting_labels_in_one_report_are_both_shown(con):
     _add(con, "2024_3_462_584", "2012_7_988_1010", "affirmed")
     _add(con, "2024_3_462_584", "2012_7_988_1010", "overruled")
     _add(con, "2024_2_946_988", "2012_7_988_1010", "relied on")
+    _held(con, "2024_3_462_584", "2012_7_988_1010")
     t = get_treatment(con, "2012_7_988_1010")
     assert t.status == "OVERRULED_NOTED" and 'also marks it "affirmed"' in t.summary
     assert [e.label_raw for e in t.evidence] == ["overruled", "affirmed"]
@@ -176,8 +174,7 @@ def test_other_negative_shows_exact_label(con):
 
 
 def test_text_only_overruling_words_are_caution_not_overruled(con):
-    _add(con, "2024_3_462_584", "2012_7_988_1010", "overruled", "judgment_text",
-         "The decision in Amit Kapoor stands overruled by the majority in another case.")
+    _held(con, "2024_3_462_584", "2012_7_988_1010", "SELF", "The decision in Amit Kapoor stands overruled.", 9)
     t = get_treatment(con, "2012_7_988_1010")
     assert t.status == "CAUTION_NOTED" and t.overruling_case is None and "Check the passage" in t.summary
 
@@ -201,24 +198,6 @@ def test_not_covered_when_no_later_year(con):
 
 
 # --- judgment text scanner -------------------------------------------------------------
-def test_scanner_holding_mention_and_negation():
-    pages = [
-        "The holding in Chinnaiah (supra) that sub-classification is impermissible is overruled.",
-        "He argued that overruling of long-settled law in PV Narasimha Rao (supra) is unwarranted.",
-        "The judgment in Synthetics and Chemicals need not be overruled in relation to Section 18G.",
-    ]
-    hits = scan_pages(pages, ["chinnaiah", "narasimha rao", "synthetics"])
-    by_page = {h.page: h for h in hits}
-    assert by_page[1].holding and not by_page[1].negated
-    assert not by_page[2].holding and not by_page[2].negated
-    assert by_page[3].negated and not by_page[3].holding
-
-
-def test_scanner_skips_case_law_cited_labels():
-    hits = scan_pages(["PV Narasimha Rao v. State [1998] 2 SCR 870 – overruled."], ["narasimha rao"])
-    assert hits == []
-
-
 REAL_DB = Path(__file__).parent.parent / "data" / "law.db"
 
 

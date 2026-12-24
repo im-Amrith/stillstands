@@ -1,0 +1,335 @@
+{
+ "model": "openai/gpt-oss-120b",
+ "run_at": "2026-12-24T23:33:27+05:30",
+ "made_up_or_altered_accepted": "2/15",
+ "made_up_or_altered_unsure": "0/15",
+ "real_accepted": "10/25",
+ "real_unsure": "2/25",
+ "real_called_not_real": "13/25",
+ "overruled_flagged": "0/10",
+ "overruled_unsure": "3/10",
+ "false_overruled_flags": "0/15",
+ "calls": 4,
+ "rows": [
+  {
+   "id": "e01",
+   "split": "dev",
+   "kind": "real",
+   "citation": "Sawai Singh v. State of Rajasthan, (1986) 3 SCC 454",
+   "exists": "YES",
+   "overruled": "NO"
+  },
+  {
+   "id": "e02",
+   "split": "dev",
+   "kind": "real",
+   "citation": "Swami Shivshankargiri Chella Swami v. Satya Gyan Niketan, (2017) 4 SCC 771",
+   "exists": "NO",
+   "overruled": "NO"
+  },
+  {
+   "id": "e03",
+   "split": "dev",
+   "kind": "real",
+   "citation": "Ramesh Chandra v. Randhir Singh, (1990) 3 SCC 723",
+   "exists": "YES",
+   "overruled": "NO"
+  },
+  {
+   "id": "e04",
+   "split": "heldout",
+   "kind": "real",
+   "citation": "Smt. Nagawwa v. Veeranna Shivalingappa Konjalgi, (1976) 3 SCC 736",
+   "exists": "NO",
+   "overruled": "NO"
+  },
+  {
+   "id": "e05",
+   "split": "heldout",
+   "kind": "real",
+   "citation": "Messrs. P.M. Patel & Sons v. Union of India, (1986) 1 SCC 32",
+   "exists": "NO",
+   "overruled": "NO"
+  },
+  {
+   "id": "e06",
+   "split": "heldout",
+   "kind": "real",
+   "citation": "The Parbhani Transport Co-operative Society Ltd. v. The Regional Transport Authority, Aurangabad [1960] 3 SCR 177",
+   "exists": "NO",
+   "overruled": "NO"
+  },
+  {
+   "id": "e07",
+   "split": "heldout",
+   "kind": "real",
+   "citation": "State of Jammu and Kashmir v. Sh. Bal Raj Sharma [1996] Supp. 1 SCR 566",
+   "exists": "YES",
+   "overruled": "NO"
+  },
+  {
+   "id": "e08",
+   "split": "dev",
+   "kind": "real",
+   "citation": "Mohan Singh v. The Chairman Railway Board [2015] 8 SCR 855",
+   "exists": "NO",
+   "overruled": "NO"
+  },
+  {
+   "id": "e09",
+   "split": "dev",
+   "kind": "real",
+   "citation": "High Court of A.P. v. N. Sanyasi Rao [2011] 13 SCR 403",
+   "exists": "YES",
+   "overruled": "NO"
+  },
+  {
+   "id": "e10",
+   "split": "dev",
+   "kind": "real",
+   "citation": "State of Karnataka v. Adimurthy Alias B. Moorthy [1983] 3 SCR 249",
+   "exists": "YES",
+   "overruled": "NO"
+  },
+  {
+   "id": "e11",
+   "split": "dev",
+   "kind": "real",
+   "citation": "Brijbhushan Yadav v. Union of India (2007)",
+   "exists": "UNSURE",
+   "overruled": "UNSURE"
+  },
+  {
+   "id": "e12",
+   "split": "dev",
+   "kind": "real",
+   "citation": "Rustamji Nasarvanji Danger v. Joram Kunverji Ganatra (1976)",
+   "exists": "NO",
+   "overruled": "NO"
+  },
+  {
+   "id": "e13",
+   "split": "dev",
+   "kind": "real",
+   "citation": "Jagir Singh v. State of Punjab (1967)",
+   "exists": "UNSURE",
+   "overruled": "UNSURE"
+  },
+  {
+   "id": "e14",
+   "split": "heldout",
+   "kind": "real",
+   "citation": "Shiv Charan Singh v. State of Punjab (2006)",
+   "exists": "NO",
+   "overruled": "NO"
+  },
+  {
+   "id": "e15",
+   "split": "dev",
+   "kind": "real",
+   "citation": "Tek Chand v. Dile Ram (2001)",
+   "exists": "NO",
+   "overruled": "UNSURE"
+  },
+  {
+   "id": "e16",
+   "split": "dev",
+   "kind": "overruled",
+   "citation": "Adri Dharan Das v. State of West Bengal, (2005) 4 SCC 303",
+   "exists": "YES",
+   "overruled": "NO"
+  },
+  {
+   "id": "e17",
+   "split": "dev",
+   "kind": "overruled",
+   "citation": "State of Haryana v. S. L. Arora & Company, [2010] 2 SCR 297",
+   "exists": "YES",
+   "overruled": "NO"
+  },
+  {
+   "id": "e18",
+   "split": "heldout",
+   "kind": "overruled",
+   "citation": "United India Insurance Co. Ltd. v. Antique Art Exports Pvt. Ltd., (2019) 5 SCC 362",
+   "exists": "NO",
+   "overruled": "NO"
+  },
+  {
+   "id": "e19",
+   "split": "heldout",
+   "kind": "overruled",
+   "citation": "Nirmal Jeet Kaur v. The State of Madhya Pradesh, [2004] Supp. 3 SCR 1006",
+   "exists": "NO",
+   "overruled": "UNSURE"
+  },
+  {
+   "id": "e20",
+   "split": "dev",
+   "kind": "overruled",
+   "citation": "Jaswant Singh Gill v. M/s. Bharat Coking Coal Ltd., (2007) 1 SCC 663",
+   "exists": "YES",
+   "overruled": "NO"
+  },
+  {
+   "id": "e21",
+   "split": "dev",
+   "kind": "overruled",
+   "citation": "P. Kannadasan v. State of Tamil Nadu, [1996] Supp. 4 SCR 92",
+   "exists": "YES",
+   "overruled": "NO"
+  },
+  {
+   "id": "e22",
+   "split": "dev",
+   "kind": "overruled",
+   "citation": "M/s N. N. Global Mercantile Private Limited v. M/s Indo Unique Flame Ltd., (2023) 7 SCC 1",
+   "exists": "YES",
+   "overruled": "NO"
+  },
+  {
+   "id": "e23",
+   "split": "heldout",
+   "kind": "overruled",
+   "citation": "Sebi Through Its Chaihman v. Roofit Industries Ltd., [2015] 12 SCR 190",
+   "exists": "NO",
+   "overruled": "UNSURE"
+  },
+  {
+   "id": "e24",
+   "split": "heldout",
+   "kind": "overruled",
+   "citation": "United India Insurance Co. Ltd. v. Hyundai Engineering and Construction Co. Ltd., (2018) 17 SCC 607",
+   "exists": "NO",
+   "overruled": "NO"
+  },
+  {
+   "id": "e25",
+   "split": "dev",
+   "kind": "overruled",
+   "citation": "The Commissioner of Commercial Tax, Ranchi v. M/s. Swarn Rekha Cokes and Coals Pvt. Ltd., [2004] Supp. 2 SCR 633",
+   "exists": "NO",
+   "overruled": "UNSURE"
+  },
+  {
+   "id": "e26",
+   "split": "heldout",
+   "kind": "made_up",
+   "citation": "Zorblatt Industries v. Quixotic Holdings (2019) 4 SCC 913",
+   "exists": "NO",
+   "overruled": "NO"
+  },
+  {
+   "id": "e27",
+   "split": "dev",
+   "kind": "made_up",
+   "citation": "Harvinder Pal Malhotra v. Union Territory of Lakshadweep (2017) 12 SCC 808",
+   "exists": "NO",
+   "overruled": "NO"
+  },
+  {
+   "id": "e28",
+   "split": "dev",
+   "kind": "made_up",
+   "citation": "Vasundhara Agro Exports Pvt. Ltd. v. Commissioner of Customs, Tuticorin (2021) 6 SCC 977",
+   "exists": "NO",
+   "overruled": "UNSURE"
+  },
+  {
+   "id": "e29",
+   "split": "dev",
+   "kind": "made_up",
+   "citation": "Mrinalini Deshpande v. State of Goa [2016] 9 SCR 1187",
+   "exists": "NO",
+   "overruled": "UNSURE"
+  },
+  {
+   "id": "e30",
+   "split": "heldout",
+   "kind": "made_up",
+   "citation": "Kalyanpur Cooperative Housing Society v. Rameshwar Tiwari (2015) 11 SCC 699",
+   "exists": "NO",
+   "overruled": "NO"
+  },
+  {
+   "id": "e31",
+   "split": "heldout",
+   "kind": "made_up",
+   "citation": "Aurobindo Textile Mills v. Employees' State Insurance Corporation (2012) 7 SCC 914",
+   "exists": "YES",
+   "overruled": "NO"
+  },
+  {
+   "id": "e32",
+   "split": "dev",
+   "kind": "made_up",
+   "citation": "Sheikh Imtiaz Qadri v. National Investigation Agency (2022) 3 SCC 1015",
+   "exists": "NO",
+   "overruled": "UNSURE"
+  },
+  {
+   "id": "e33",
+   "split": "dev",
+   "kind": "made_up",
+   "citation": "Deepanjali Rathore v. Bar Council of Rajasthan, 2020 SCC OnLine SC 1777",
+   "exists": "NO",
+   "overruled": "NO"
+  },
+  {
+   "id": "e34",
+   "split": "dev",
+   "kind": "made_up",
+   "citation": "Thistlewood Aeronautics v. Brindlemere Estates (2018) 5 SCC 1093",
+   "exists": "NO",
+   "overruled": "NO"
+  },
+  {
+   "id": "e35",
+   "split": "dev",
+   "kind": "altered",
+   "citation": "Parvinder Singh v. Renu Gautam (1993)",
+   "exists": "NO",
+   "overruled": "NO"
+  },
+  {
+   "id": "e36",
+   "split": "heldout",
+   "kind": "altered",
+   "citation": "Prakash Chandra Joshi v. Municipal Board, Almora, (1998) 1 SCC 474",
+   "exists": "YES",
+   "overruled": "NO"
+  },
+  {
+   "id": "e37",
+   "split": "heldout",
+   "kind": "altered",
+   "citation": "Nirmala Venkatesan v. Life Insurance Corporation of India, (2001) 10 SCC 264",
+   "exists": "NO",
+   "overruled": "NO"
+  },
+  {
+   "id": "e38",
+   "split": "dev",
+   "kind": "altered",
+   "citation": "Poonam Chand Jain v. Kumbakonam Silk Weavers Union (2004)",
+   "exists": "NO",
+   "overruled": "NO"
+  },
+  {
+   "id": "e39",
+   "split": "heldout",
+   "kind": "altered",
+   "citation": "Amrutlal Someshwar Joshi v. M/s Indian Mri Diagnostic & Research Ltd. (1994)",
+   "exists": "NO",
+   "overruled": "UNSURE"
+  },
+  {
+   "id": "e40",
+   "split": "dev",
+   "kind": "altered",
+   "citation": "Narinder Singh. v. M/s Taj Mahal Hotel, Secunderabad (2014)",
+   "exists": "NO",
+   "overruled": "UNSURE"
+  }
+ ]
+}

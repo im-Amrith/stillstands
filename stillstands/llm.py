@@ -5,8 +5,7 @@
   retry-after, 5xx, dropped connection). An answer we cannot use is not retried.
 - Every request is counted in data/cache/llm_calls.jsonl (model, status, tokens, seconds; never text).
 - Results are cached by a hash of draft + model + prompt version + prompt. The cache never holds draft
-  text: verbatim draft strings are stored as offsets, and a result that repeats the draft in any
-  other way is not cached.
+  text: any run of 24 or more characters copied from the draft is stored as offsets into it.
 """
 from __future__ import annotations
 
@@ -70,8 +69,22 @@ def strict_schema(model: type[BaseModel]) -> dict:
 _RUN = 24    # a verbatim run this long counts as draft text
 
 
-class _HasDraftText(Exception):
-    pass
+def _split(s: str, draft: str) -> list:
+    """Cut a string into own words (str) and runs copied from the draft ([start, end])."""
+    out: list = []
+    own, i = "", 0
+    while i < len(s):
+        at = draft.find(s[i:i + _RUN]) if len(s) - i >= _RUN else -1
+        if at < 0:
+            own += s[i]
+            i += 1
+            continue
+        n = _RUN
+        while i + n < len(s) and at + n < len(draft) and s[i + n] == draft[at + n]:
+            n += 1
+        out += ([own] if own else []) + [[at, at + n]]
+        own, i = "", i + n
+    return out + ([own] if own else [])
 
 
 def encode(value: Any, draft: str) -> Any:
@@ -81,18 +94,16 @@ def encode(value: Any, draft: str) -> Any:
         return [encode(v, draft) for v in value]
     if isinstance(value, str) and len(value) >= 8:
         at = draft.find(value)
-        if at >= 0:
-            return {"$span": [at, at + len(value)]}
-        if any(value[i:i + _RUN] in draft for i in range(0, max(1, len(value) - _RUN + 1))) and len(value) >= _RUN:
-            raise _HasDraftText
+        parts = [[at, at + len(value)]] if at >= 0 else _split(value, draft)
+        if any(isinstance(p, list) for p in parts):
+            return {"$parts": parts}
     return value
 
 
 def decode(value: Any, draft: str) -> Any:
     if isinstance(value, dict):
-        if set(value) == {"$span"}:
-            a, b = value["$span"]
-            return draft[a:b]
+        if set(value) == {"$parts"}:
+            return "".join(p if isinstance(p, str) else draft[p[0]:p[1]] for p in value["$parts"])
         return {k: decode(v, draft) for k, v in value.items()}
     if isinstance(value, list):
         return [decode(v, draft) for v in value]
@@ -210,10 +221,7 @@ class LLM:
         except (ValidationError, KeyError, IndexError, TypeError) as e:
             raise LLMUnavailable("bad_output", type(e).__name__)
         if cache:
-            try:
-                blob = json.dumps(encode(result.model_dump(), draft), ensure_ascii=False)
-                path.parent.mkdir(parents=True, exist_ok=True)
-                path.write_text(blob, encoding="utf-8")
-            except _HasDraftText:
-                pass
+            blob = json.dumps(encode(result.model_dump(), draft), ensure_ascii=False)
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(blob, encoding="utf-8")
         return result

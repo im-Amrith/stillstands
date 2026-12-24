@@ -17,6 +17,7 @@ Licensed under **CC BY 4.0** (https://creativecommons.org/licenses/by/4.0/).
   Matching a cited case to `cases` is ours and can be wrong; unmatched cases keep `cited_id` NULL.
 - `aliases`: parallel citations (SCC, AIR, SCC OnLine, INSC) learned from those lists; ours.
 - `cited_elsewhere`: cited cases that are not in `cases`, with the judgment that cited them; ours.
+- `sample_pdfs/`: the judgment PDFs our sample drafts need, unmodified, so the demo works without the bucket.
 - `check20.csv`: 20 extracted links (2025), hand-checked by the owner: 20/20 correct.
 
 ## Coverage (be honest in the UI)

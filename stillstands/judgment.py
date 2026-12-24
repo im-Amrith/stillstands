@@ -5,8 +5,10 @@ import difflib
 import math
 import re
 import sqlite3
+import threading
 import unicodedata
 from collections import Counter
+from concurrent.futures import ThreadPoolExecutor, wait
 from dataclasses import dataclass, field
 from functools import lru_cache
 from pathlib import Path
@@ -23,15 +25,29 @@ class NoText(Exception):
     """The judgment PDF could not be fetched or has no readable text."""
 
 
-def pdf_path(con: sqlite3.Connection, case_id: str) -> tuple[Path, str]:
+def prefetch(con: sqlite3.Connection, case_ids: list[str], seconds: float = 15) -> None:
+    """Download the PDFs we are about to need, four at a time. Whatever misses the deadline is skipped later."""
+    years = [con.execute("SELECT tar_year FROM cases WHERE id=?", (i,)).fetchone()[0] for i in case_ids]
+    pool = ThreadPoolExecutor(4)
+    wait([pool.submit(_get, i, y) for i, y in zip(case_ids, years)], timeout=seconds)
+    pool.shutdown(wait=False, cancel_futures=True)
+
+
+def pdf_path(con: sqlite3.Connection, case_id: str, download: bool = True) -> tuple[Path, str]:
+    """(local path, public URL). Raises NoText."""
+    return _get(case_id, con.execute("SELECT tar_year FROM cases WHERE id=?", (case_id,)).fetchone()[0], download)
+
+
+def _get(case_id: str, year: int, download: bool = True) -> tuple[Path, str]:
     if not re.fullmatch(r"[A-Za-z0-9_]+", case_id):
         raise NoText("bad case id")
-    year = con.execute("SELECT tar_year FROM cases WHERE id=?", (case_id,)).fetchone()[0]
     url = URL.format(y=year, id=case_id)
     for d in config.PDF_DIRS:
         p = d / str(year) / f"{case_id}_EN.pdf"
         if p.exists():
             return p, url
+    if not download:
+        raise NoText("the judgment PDF did not arrive in time")
     p = config.PDF_DIRS[-1] / str(year) / f"{case_id}_EN.pdf"
     try:
         with requests.get(url, timeout=(5, 20), stream=True) as r:
@@ -46,7 +62,7 @@ def pdf_path(con: sqlite3.Connection, case_id: str) -> tuple[Path, str]:
     if not data.startswith(b"%PDF"):
         raise NoText("the download was not a PDF")
     p.parent.mkdir(parents=True, exist_ok=True)
-    tmp = p.with_suffix(".part")
+    tmp = p.with_suffix(f".{threading.get_ident()}.part")
     tmp.write_bytes(data)
     tmp.replace(p)
     return p, url
@@ -199,13 +215,41 @@ def find_quote(path: str, quote: str) -> QuoteHit:
     return QuoteHit("SCAN_NOISE" if all(r[4] or not r[3] for r in res) else "ALTERED", page, passage, changes)
 
 
+_VOICE = re.compile(r"\bper[\s,]+(?:the\s+)?(majority|minority)\b|\b(dissenting|minority) (?:opinion|judgment|view)\b", re.I)
+
+
+def voice(path: str, page: int, passage: str) -> str | None:
+    """'majority' or 'minority' if the headnote says whose view this passage is, else None. Front pages only."""
+    if page > min(10, len(pages_of(path)) // 6 + 2):
+        return None
+    before = " ".join(re.sub(r"\s+", " ", t).strip() for t in pages_of(path)[:page])
+    at = before.rfind(passage[:200])
+    marks = [m for m in _VOICE.finditer(before, 0, max(at, 0))]
+    if not marks:
+        return None
+    return "majority" if (marks[-1].group(1) or "").lower() == "majority" else "minority"
+
+
 _COMMON = set("the a an of to in and or for is are was be been by on that this it as with from not at which such any "
               "court case held v state union india supreme judgment shall may has have had he she they his her its".split())
 
 
-def passages_for(path: str, claim: str, k: int = 2, size: int = 850) -> list[tuple[int, str]]:
-    """The k passages that share the most distinctive words with the claim: (page, text)."""
-    q = {w for w in words(claim) if w not in _COMMON and len(w) > 2 and not w.isdigit()}
+_DECIDES = re.compile(r"\b(?:held|we hold|hold that|we conclude|conclusions?|we answer|answered|in our opinion|we are of the view)\b", re.I)
+_ARGUES = re.compile(r"\b(?:submitted|contended|argued|urged|learned counsel|learned senior counsel)\b", re.I)
+
+
+def _stem(w: str) -> str:
+    """Crude: 'bribe', 'bribed', 'bribery' and 'immune', 'immunity' should meet."""
+    return w[:5]
+
+
+def passages_for(path: str, claim: str, k: int = 2, size: int = 850, skip: str = "") -> list[tuple[int, str]]:
+    """The k passages that share the most distinctive words with the claim: (page, text).
+
+    `skip`: the citation itself. Its party names appear on every page header and say nothing about the claim.
+    One slot goes to the headnote and one to the closing pages. Passages that decide count a little more, passages that report an argument a little less."""
+    ignore = set(words(skip))
+    q = {_stem(w) for w in words(claim) if w not in _COMMON and w not in ignore and len(w) > 2 and not w.isdigit()}
     if not q:
         return []
     chunks: list[tuple[int, str]] = []
@@ -213,16 +257,20 @@ def passages_for(path: str, claim: str, k: int = 2, size: int = 850) -> list[tup
         t = re.sub(r"\s+", " ", t).strip()
         for a in range(0, max(1, len(t) - size // 3), size * 2 // 3):
             chunks.append((i, t[a: a + size]))
-    sets = [set(words(c)) for _, c in chunks]
+    sets = [{_stem(w) for w in words(c)} for _, c in chunks]
     df = Counter(w for s in sets for w in s & q)
-    score = [sum(math.log(1 + len(chunks) / df[w]) for w in s & q) for s in sets]
-    out: list[tuple[int, str]] = []
+    score = [sum(math.log(1 + len(chunks) / df[w]) for w in s & q)
+             * (1.2 if _DECIDES.search(c) else 1) * (0.8 if _ARGUES.search(c) else 1) for s, (_, c) in zip(sets, chunks)]
+    # The answer is usually in the headnote or the closing pages, so each gets the first pick of a slot.
+    n = len(pages_of(path))
+    front, close = min(8, n // 8 + 2), n - max(2, n // 10)
+    ranked = sorted((i for i in range(len(chunks)) if score[i] > 0), key=lambda i: -score[i])
+    first = [next((i for i in ranked if chunks[i][0] <= front), None),
+             next((i for i in ranked if chunks[i][0] > close), None)]
     used: list[int] = []
-    for i in sorted(range(len(chunks)), key=lambda i: -score[i]):
-        if score[i] <= 0 or len(out) == k:
+    for i in [i for i in first if i is not None] + ranked:
+        if len(used) == k:
             break
-        if any(abs(i - u) <= 1 for u in used):
-            continue
-        used.append(i)
-        out.append(chunks[i])
-    return out
+        if all(abs(i - u) > 1 for u in used):
+            used.append(i)
+    return [chunks[i] for i in sorted(used)]

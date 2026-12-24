@@ -12,7 +12,7 @@ from stillstands.challenger import challenge, recheck
 from stillstands.contracts import Finding
 from stillstands.graph import run, stream
 from stillstands.judgment import find_quote
-from stillstands.llm import LLM, LLMUnavailable, decode, encode, strict_schema, _HasDraftText
+from stillstands.llm import LLM, LLMUnavailable, decode, encode, strict_schema
 from stillstands.reader import ReadOut, attach_quotes, default_claims, find_citations, looks_like_instructions
 
 ROOT = Path(__file__).parent.parent
@@ -144,8 +144,9 @@ def test_cache_holds_no_draft_text():
     v = {"cases": [{"case_text": "Sita Soren v. Union of India", "claim": None}]}
     stored = json.dumps(encode(v, draft))
     assert "Sita" not in stored and decode(json.loads(stored), draft) == v
-    with pytest.raises(_HasDraftText):
-        encode({"reason": "It says: for this secret client matter, wrongly"}, draft)
+    v = {"reason": "It says: for this secret client matter, wrongly"}
+    stored = json.dumps(encode(v, draft))
+    assert "secret client" not in stored and decode(json.loads(stored), draft) == v
 
 
 class _Resp:
@@ -283,3 +284,11 @@ def test_quotes_are_exact_substrings():
 def test_empty_draft():
     if (ROOT / "data" / "law.db").exists():
         assert run("", LLM()).findings == []
+
+
+def test_minority_passages_in_the_headnote_are_marked():
+    p = str(ROOT / "data" / "sample_pdfs" / "1998" / "1998_2_870_1015_EN.pdf")
+    page = lambda n: re.sub(r"\s+", " ", judgment.pages_of(p)[n - 1]).strip()
+    assert judgment.voice(p, 3, page(3)[:850]) == "majority"
+    assert judgment.voice(p, 6, page(6)[:850]) == "minority"
+    assert judgment.voice(p, 60, page(60)[:850]) is None

@@ -1,0 +1,267 @@
+{
+ "citations": [
+  {
+   "citation": {
+    "id": "c1",
+    "quote": "Vineeta Sharma v. Rakesh Sharma, (2020) 9 SCC 1",
+    "start": 241,
+    "end": 288,
+    "parties": [
+     "Vineeta Sharma",
+     "Rakesh Sharma"
+    ],
+    "year": 2020,
+    "reporter_cite": "(2020) 9 SCC 1",
+    "claim": "The defendants rely on Vineeta Sharma v. Rakesh Sharma, (2020) 9 SCC 1, where the Court held that a daughter can claim a share only if her father was alive when the amendment came into force.",
+    "quoted_passages": [
+     "Since the right in coparcenary is by birth, it is necessary that father coparcener should be living as on 09.09.2005"
+    ]
+   },
+   "match": {
+    "status": "MATCHED",
+    "case_id": "2020_10_135_237",
+    "candidates": [],
+    "reason": "report citation (SCC)",
+    "how": "alias:SCC",
+    "cited_in": []
+   },
+   "case_title": "VINEETA SHARMA versus RAKESH SHARMA & ORS. [2020] 10 S.C.R. 135",
+   "treatment": {
+    "status": "NONE_FOUND",
+    "summary": "No negative treatment found in the years we cover (2018-2026; 2026 partial).",
+    "overruling_case": null,
+    "evidence": [
+     {
+      "citing_id": "2019_13_695_720",
+      "citing_title": "SHIV KUMAR & ANR. versus UNION OF INDIA & ORS.",
+      "citing_year": 2019,
+      "label_raw": "judgment text: mention",
+      "category": "NEUTRAL",
+      "evidence_type": "judgment_text",
+      "page": 6,
+      "text": "Rakesh Sharma (2019) 6 SCC 162 – referred to. Case Law Reference [2017] 4 SCR 232 overruled Para 3 [1996] 1 SCR 683 referred to Para 6 (a) [1995] 5 Suppl.",
+      "pdf_url": "https://indian-supreme-court-judgments.s3.amazonaws.com/data/pdf/year=2019/english/2019_13_695_720_EN.pdf#page=6"
+     }
+    ],
+    "years_covered": [
+     2018,
+     2019,
+     2020,
+     2021,
+     2022,
+     2023,
+     2024,
+     2025,
+     2026
+    ],
+    "partial_years": [
+     2026
+    ]
+   }
+  },
+  {
+   "citation": {
+    "id": "c2",
+    "quote": "Raghunandan Prasad Vashistha v. Kamla Kumari Trivedi, (2016) 14 SCC 1187",
+    "start": 578,
+    "end": 650,
+    "parties": [
+     "Raghunandan Prasad Vashistha",
+     "Kamla Kumari Trivedi"
+    ],
+    "year": 2016,
+    "reporter_cite": "(2016) 14 SCC 1187",
+    "claim": "The defendants also rely on Raghunandan Prasad Vashistha v. Kamla Kumari Trivedi, (2016) 14 SCC 1187, where the Court held that a daughter who does not object within three years of her marriage gives up her share.",
+    "quoted_passages": []
+   },
+   "match": {
+    "status": "NOT_FOUND",
+    "case_id": null,
+    "candidates": [],
+    "reason": "Not found in our index of Supreme Court Reports. It may still be real. Check manually.",
+    "how": "",
+    "cited_in": []
+   },
+   "case_title": null,
+   "treatment": null
+  },
+  {
+   "citation": {
+    "id": "c3",
+    "quote": "State of Kerala v. K. Ajith (2021)",
+    "start": 826,
+    "end": 860,
+    "parties": [
+     "State of Kerala",
+     "K. Ajith"
+    ],
+    "year": 2021,
+    "reporter_cite": null,
+    "claim": "On the effect of an amending law, the defendants point to State of Kerala v. K. Ajith (2021), which is cited only for the general statement that no one stands above the ordinary law of the land.",
+    "quoted_passages": []
+   },
+   "match": {
+    "status": "MATCHED",
+    "case_id": "2021_6_774_849",
+    "candidates": [],
+    "reason": "both parties and year agree",
+    "how": "names",
+    "cited_in": []
+   },
+   "case_title": "THE STATE OF KERALA versus K. AJITH & ORS. [2021] 6 S.C.R. 774",
+   "treatment": {
+    "status": "NONE_FOUND",
+    "summary": "No negative treatment found in the years we cover (2018-2026; 2026 partial).",
+    "overruling_case": null,
+    "evidence": [],
+    "years_covered": [
+     2018,
+     2019,
+     2020,
+     2021,
+     2022,
+     2023,
+     2024,
+     2025,
+     2026
+    ],
+    "partial_years": [
+     2026
+    ]
+   }
+  }
+ ],
+ "notices": [],
+ "counts": {
+  "citations": 3,
+  "MATCHED": 2,
+  "POSSIBLE": 0,
+  "NOT_FOUND": 1,
+  "HIGH": 2,
+  "CHECK": 1,
+  "INFO": 3
+ },
+ "findings": [
+  {
+   "id": "c1-quote1",
+   "agent": "Quote",
+   "severity": "HIGH",
+   "title": "Quote differs from the judgment",
+   "quote": "Since the right in coparcenary is by birth, it is necessary that father coparcener should be living as on 09.09.2005",
+   "start": 427,
+   "end": 543,
+   "citation_id": "c1",
+   "basis": "text",
+   "source": "VINEETA SHARMA versus RAKESH SHARMA & ORS. [2020] 10 S.C.R. 135, PDF p. 102",
+   "reason": "The judgment has a very similar passage, but the words differ: the judgment has “not”, which the draft leaves out.",
+   "source_text": "Since the right in coparcenary is by birth, it is not necessary that father coparcener should be living as on 09.09.2005",
+   "source_url": "https://indian-supreme-court-judgments.s3.amazonaws.com/data/pdf/year=2020/english/2020_10_135_237_EN.pdf#page=102",
+   "challenge": "UPHELD",
+   "challenge_reason": "The source text contains the word 'not' ('it is not necessary'), which the draft omits, confirming the finding that the quote differs from the judgment."
+  },
+  {
+   "id": "c2-exists",
+   "agent": "Authority",
+   "severity": "HIGH",
+   "title": "Case not found in our index",
+   "quote": "Raghunandan Prasad Vashistha v. Kamla Kumari Trivedi, (2016) 14 SCC 1187",
+   "start": 578,
+   "end": 650,
+   "citation_id": "c2",
+   "basis": "database",
+   "source": "Index of Supreme Court Reports, 1950-2026 (2026 partial)",
+   "reason": "Not found in our index of Supreme Court Reports. It may still be real. Check manually.",
+   "source_text": null,
+   "source_url": null,
+   "challenge": "UPHELD",
+   "challenge_reason": "The source text is explicitly 'none', so the material does not contradict the finding that the case was not found in the index."
+  },
+  {
+   "id": "c1-claim",
+   "agent": "Quote",
+   "severity": "CHECK",
+   "title": "The judgment may not say this",
+   "quote": "The defendants rely on Vineeta Sharma v. Rakesh Sharma, (2020) 9 SCC 1, where the Court held that a daughter can claim a share only if her father was alive when the amendment came into force.",
+   "start": 218,
+   "end": 409,
+   "citation_id": "c1",
+   "basis": "llm",
+   "source": "VINEETA SHARMA versus RAKESH SHARMA & ORS. [2020] 10 S.C.R. 135, PDF p. 17",
+   "reason": "Passage shows daughter can claim share even though father was not alive, contradicting the claim. (An AI compared 4 passages, not the whole judgment. The passage could come from a separate or minority opinion: read it in context.)",
+   "source_text": "fect. The provisions of section 6 have been held to be prospective. 9. In Danamma (supra), this Court held that the amended provisions of section 6 confer full rights upon the daughter coparcener. Any coparcener, including a daughter, can claim a partition in the coparcenary property. Gurunalingappa died in the year 2001, leaving behind two daughters, two sons, and a widow. Coparcener’s father was not alive when the substituted provision of section 6 came into force. The daughters, sons and the widow were given 1/5th share apiece. Arguments: 10. Shri Tushar Mehta, learned Solicitor General of India, appearing on behalf of Union of India, raised the following arguments: [ARUN MISHRA, J.]",
+   "source_url": "https://indian-supreme-court-judgments.s3.amazonaws.com/data/pdf/year=2020/english/2020_10_135_237_EN.pdf#page=17",
+   "challenge": "UPHELD",
+   "challenge_reason": "The source text states that daughters were given shares even though the father was not alive, which contradicts the draft's claim that a daughter can claim a share only if her father was alive."
+  },
+  {
+   "id": "c1-treatment",
+   "agent": "Authority",
+   "severity": "INFO",
+   "title": "No negative treatment found in the years we cover",
+   "quote": "Vineeta Sharma v. Rakesh Sharma, (2020) 9 SCC 1",
+   "start": 241,
+   "end": 288,
+   "citation_id": "c1",
+   "basis": "database",
+   "source": "Case lists of the years we cover",
+   "reason": "Matched to VINEETA SHARMA versus RAKESH SHARMA & ORS. [2020] 10 S.C.R. 135. No negative treatment found in the years we cover (2018-2026; 2026 partial).",
+   "source_text": null,
+   "source_url": null,
+   "challenge": null,
+   "challenge_reason": null
+  },
+  {
+   "id": "c3-claim",
+   "agent": "Quote",
+   "severity": "INFO",
+   "title": "A passage in the judgment supports this claim",
+   "quote": "On the effect of an amending law, the defendants point to State of Kerala v. K. Ajith (2021), which is cited only for the general statement that no one stands above the ordinary law of the land.",
+   "start": 768,
+   "end": 962,
+   "citation_id": "c3",
+   "basis": "llm",
+   "source": "THE STATE OF KERALA versus K. AJITH & ORS. [2021] 6 S.C.R. 774, PDF p. 1",
+   "reason": "Passage affirms the principle that no one stands above the ordinary law of the land. (An AI compared 4 passages, not the whole judgment.)",
+   "source_text": "revention of Damage to Public Property Act, 1984 – Cognizance taken by Chief Judicial Magistrate-CJM upon submission of the final report u/s 173 CrPC – Application u/s 321 by the public prosecutor seeking sanction to withdraw the case against the respondents – CJM declined to grant permission to the public prosecutor to withdraw the prosecution of the respondents u/s. 321 – High Court upheld the order – On appeal, held: Privileges and immunities are not gateways to claim exemptions from the general law of the land, particularly, the criminal law which governs the action of every citizen – To claim an exemption from the application of criminal law would be to betray the trust which is impressed on the elected representatives as the makers and enactors of the law – Withdrawal application is based on a fundamental misconception of the consti",
+   "source_url": "https://indian-supreme-court-judgments.s3.amazonaws.com/data/pdf/year=2021/english/2021_6_774_849_EN.pdf#page=1",
+   "challenge": "UPHELD",
+   "challenge_reason": "The source text states that privileges are not gateways to claim exemptions from the 'general law of the land', which supports the draft's characterization of the case as citing the principle that no one stands above the ordinary law."
+  },
+  {
+   "id": "c3-treatment",
+   "agent": "Authority",
+   "severity": "INFO",
+   "title": "No negative treatment found in the years we cover",
+   "quote": "State of Kerala v. K. Ajith (2021)",
+   "start": 826,
+   "end": 860,
+   "citation_id": "c3",
+   "basis": "database",
+   "source": "Case lists of the years we cover",
+   "reason": "Matched to THE STATE OF KERALA versus K. AJITH & ORS. [2021] 6 S.C.R. 774. No negative treatment found in the years we cover (2018-2026; 2026 partial).",
+   "source_text": null,
+   "source_url": null,
+   "challenge": null,
+   "challenge_reason": null
+  }
+ ],
+ "coverage": {
+  "cases_in_index": 38429,
+  "index_years": "1950-2026",
+  "treatment_years": "2018-2026; 2026 partial",
+  "partial_years": [
+   2026
+  ],
+  "scope": "Supreme Court judgments reported in the Supreme Court Reports only"
+ },
+ "models": {
+  "Reader": "openai/gpt-oss-20b",
+  "Authority": "database only",
+  "Quote": "text match + openai/gpt-oss-120b",
+  "Challenger": "qwen/qwen3.8-27b",
+  "Reporter": "template"
+ },
+ "approved_by": null,
+ "approved_at": null,
+ "status_text": "Draft, needs review"
+}

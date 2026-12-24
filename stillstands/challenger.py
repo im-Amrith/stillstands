@@ -72,7 +72,7 @@ def _block(n: int, f: Finding) -> str:
 def challenge(draft: str, findings: list[Finding], llm: LLM) -> tuple[list[Finding], str, list[str]]:
     """One LLM call for all findings. Returns (surviving findings, model used, notices). Raises LLMUnavailable."""
     order = {"HIGH": 0, "CHECK": 1, "INFO": 2}
-    todo = sorted((f for f in findings if f.severity != "INFO" or (f.basis == "llm" and f.source_text)), key=lambda f: order[f.severity])
+    todo = sorted((f for f in findings if f.agent != "Reader" and (f.severity != "INFO" or (f.basis == "llm" and f.source_text))), key=lambda f: order[f.severity])
     if not todo:
         return findings, "", []
     blocks, picked, used = [], [], 0
@@ -114,6 +114,8 @@ def challenge(draft: str, findings: list[Finding], llm: LLM) -> tuple[list[Findi
             dropped.add(f.id)
         elif verdict == "WEAKENED" and f.basis == "llm":
             f.severity = "INFO"
-    if dropped:
-        notices.append(f"{len(dropped)} AI-made finding(s) were rejected by the Challenger and left out.")
+    for f in findings:
+        if f.id in dropped:
+            cut = f.quote if len(f.quote) <= 120 else f.quote[:117] + "..."
+            notices.append(f"Left out after the Challenger rejected it: “{f.title}”, about “{cut}”. Its reason: {f.challenge_reason}")
     return [f for f in findings if f.id not in dropped], model, notices

@@ -12,3 +12,6 @@ data/*.db-*
 *.tar
 *.parquet
 data/cache/
+# local notes, not part of the public project
+CLAUDE.md
+START_PROMPT.md

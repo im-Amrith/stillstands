@@ -76,8 +76,8 @@ def findings(con: sqlite3.Connection, checks: list[CitationCheck]) -> list[Findi
                 title = "Noted as overruled in part"
             elif t.status == "CAUTION_NOTED" and t.summary.startswith("A dissenting judge"):
                 title = "A dissenting judge would have overruled this"
-            elif t.status == "CAUTION_NOTED" and "could not tell" in t.summary:
-                title = "Marked as overruled, but we can't tell if by the majority"
+            elif t.status == "CAUTION_NOTED" and "doesn't show whether" in t.summary:
+                title = "Marked overruled, but we can't tell if it's the Court's view"
             elif t.status == "CAUTION_NOTED" and t.summary.startswith("The text of"):
                 title = "A later judgment's text says this is overruled"
             out.append(Finding(

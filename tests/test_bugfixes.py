@@ -195,7 +195,7 @@ def test_unclear_opinion_is_a_caution_and_says_so(con):
     for setup in (lambda: None, lambda: _overruling(con, "2024_3_462_584", "2012_7_988_1010", opinion="unclear")):
         setup()
         t = get_treatment(con, "2012_7_988_1010")
-        assert t.status == "CAUTION_NOTED" and "we could not tell whether that was the majority's view" in t.summary
+        assert t.status == "CAUTION_NOTED" and "the report doesn't show whether this is the Court's view" in t.summary
 
 
 def test_reported_overruling_names_the_right_case(con):
@@ -302,3 +302,21 @@ def test_reader_does_not_split_at_an_initial():
     from stillstands.reader import find_citations
     (c,) = find_citations("Reliance is placed on Kumar V. Reddy v. State of Goa, (2012) 3 SCC 4.")
     assert [p.split("on ")[-1] for p in c.parties] == ["Kumar V. Reddy", "State of Goa"]
+
+
+def test_unclear_case_is_a_caution_even_if_the_same_report_says_not_correct_law(con):
+    from stillstands.authority import findings
+    from stillstands.contracts import Citation, CitationCheck, Match
+    from stillstands.treatment import get_treatment
+    _add(con, "2024_3_462_584", "2012_7_988_1010", "overruled")
+    _add(con, "2024_3_462_584", "2012_7_988_1010", "not correct law")
+    _overruling(con, "2024_3_462_584", "2012_7_988_1010", opinion="unclear", kind="SELF", page=9, sentence="Amit Kapoor is overruled.")
+    t = get_treatment(con, "2012_7_988_1010")
+    assert t.status == "CAUTION_NOTED" and t.overruling_case is None
+    assert t.summary.startswith("Marked overruled in SITA SOREN versus UNION OF INDIA (2024), p. 10, but the report doesn't show whether this is "
+                                "the Court's view.")
+    assert "not correct law" in t.summary                            # the other label is still shown, with the same doubt
+    q = "Amit Kapoor v. Ramesh Chander"
+    f = findings(con, [CitationCheck(citation=Citation(id="c1", quote=q, start=0, end=len(q), parties=q.split(" v. ")),
+                                     match=Match(status="MATCHED", case_id="2012_7_988_1010", reason="r"), case_title="A", treatment=t)])
+    assert [(x.severity, x.title) for x in f if x.id.endswith("treatment")] == [("CHECK", "Marked overruled, but we can't tell if it's the Court's view")]

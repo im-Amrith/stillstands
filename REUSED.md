@@ -1,7 +1,7 @@
 # What we reused
 
 One earlier project was used, with its owner's permission: **Compliance Claw**
-(https://github.com/yajushivudatha/compliance-claw), a teammate's own work. The repository was created on
+(https://github.com/yajushivudatha/compliance-claw), a teammate's own work, who agreed to its use here under AGPL-3.0. The repository was created on
 23 May 2026, before Slay Hacks 2026. We read the three files below at commit `65255cc` on 24-25 December 2026.
 
 | Their file | Where the idea lives here | What changed |

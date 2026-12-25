@@ -16,21 +16,21 @@ Quotes are the reports' own words. Page numbers are PDF pages.
 
 ### MOHD. SAEED SIDDIQUI versus STATE OF U.P. AND ANOTHER (2014) (new)
 
-Tool says: Marked "not correct law" in JUSTICE K. S. PUTTASWAMY (RETD.) versus UNION OF INDIA & ORS. (2018). Marked "overruled" in JUSTICE K. S. PUTTASWAMY (RETD.) versus UNION OF INDIA & ORS. (2018), p. 90, but we could not tell whether that was the majority's view (3 separate opinions (bhushan, chandrachud, sikri); the report does not say who agreed with whom). Check that page.
+Tool says: Marked overruled in JUSTICE K. S. PUTTASWAMY (RETD.) versus UNION OF INDIA & ORS. (2018), p. 90, but the report doesn't show whether this is the Court's view. Check that page. The same report also marks it "not correct law".
 
 - [JUSTICE K. S. PUTTASWAMY (RETD.) versus UNION OF INDIA & ORS. (2018), PDF p. 90](https://indian-supreme-court-judgments.s3.amazonaws.com/data/pdf/year=2018/english/2018_8_1_1076_EN.pdf#page=90): label "overruled". Whose view: unclear (3 separate opinions (bhushan, chandrachud, sikri); the report does not say who agreed with whom).
   > p. 1065: The decisions in Mohd Saeed Siddiqui and Yogendra Kumar are accordingly overruled.
 
 ### REV. SIDHAJBHAI SABHAI AND OTHERS versus STATE OF BOMBAY AND ANOTHER (1962)
 
-Tool says: Marked "held overruled" in ALIGARH MUSLIM UNIVERSITY versus NARESH AGARWAL & ORS. (2024), p. 22, but we could not tell whether that was the majority's view (4 separate opinions (chandrachud, datta, kant, sharma); the report does not say who agreed with whom). Check that page. The same report also marks it "relied on": both are shown.
+Tool says: Marked overruled in ALIGARH MUSLIM UNIVERSITY versus NARESH AGARWAL & ORS. (2024), p. 22, but the report doesn't show whether this is the Court's view. Check that page. The same report also marks it "relied on": both are shown.
 
 - [ALIGARH MUSLIM UNIVERSITY versus NARESH AGARWAL & ORS. (2024), PDF p. 22](https://indian-supreme-court-judgments.s3.amazonaws.com/data/pdf/year=2024/english/2024_11_1647_2038_EN.pdf#page=22): label "held overruled". Whose view: unclear (4 separate opinions (chandrachud, datta, kant, sharma); the report does not say who agreed with whom).
   - No sentence with the word 'overrule' about this case found in the judgment: the label alone.
 
 ### YOGENDRA KUMAR JAISWAL ETC. versus STATE OF BIHAR & ORS. (2015) (new)
 
-Tool says: Marked "not correct law" in JUSTICE K. S. PUTTASWAMY (RETD.) versus UNION OF INDIA & ORS. (2018). Marked "overruled" in JUSTICE K. S. PUTTASWAMY (RETD.) versus UNION OF INDIA & ORS. (2018), p. 90, but we could not tell whether that was the majority's view (3 separate opinions (bhushan, chandrachud, sikri); the report does not say who agreed with whom). Check that page.
+Tool says: Marked overruled in JUSTICE K. S. PUTTASWAMY (RETD.) versus UNION OF INDIA & ORS. (2018), p. 90, but the report doesn't show whether this is the Court's view. Check that page. The same report also marks it "not correct law".
 
 - [JUSTICE K. S. PUTTASWAMY (RETD.) versus UNION OF INDIA & ORS. (2018), PDF p. 90](https://indian-supreme-court-judgments.s3.amazonaws.com/data/pdf/year=2018/english/2018_8_1_1076_EN.pdf#page=90): label "overruled". Whose view: unclear (3 separate opinions (bhushan, chandrachud, sikri); the report does not say who agreed with whom).
   > p. 1065: The decisions in Mohd Saeed Siddiqui and Yogendra Kumar are accordingly overruled.

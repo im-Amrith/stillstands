@@ -36,7 +36,7 @@ groups: dict[str, list[str]] = {"Overruled by the Court": [], "Overruled in part
 for case in sorted(now, key=name):
     t = get_treatment(con, case)
     g = {"OVERRULED_NOTED": "Overruled by the Court", "PARTLY_OVERRULED_NOTED": "Overruled in part by the Court"}.get(
-        t.status, "Only a dissent" if t.summary.startswith("A dissenting") else "Unclear" if "could not tell" in t.summary else "Other")
+        t.status, "Only a dissent" if t.summary.startswith("A dissenting") else "Unclear" if "doesn't show whether" in t.summary else "Other")
     body = [f"### {name(case)}{'' if case in old else ' (new)'}", "", f"Tool says: {t.summary}", ""]
     for citing, raw, page in now[case]:
         o = con.execute("SELECT * FROM overrulings WHERE citing_id=? AND cited_id=?", (citing, case)).fetchone()

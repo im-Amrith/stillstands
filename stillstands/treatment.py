@@ -42,9 +42,8 @@ def _overruled(con: sqlite3.Connection, e: Evidence, o: sqlite3.Row | None, part
         return ("CAUTION_NOTED", f"A dissenting judge would have overruled this, in {who}, p. {e.page}. "
                                  "A dissent is not the Court's decision.", None)
     if not o or o["opinion"] != "court":
-        why = f" ({o['opinion_why']})" if o and o["opinion_why"] else ""
-        return ("CAUTION_NOTED", f'Marked "{e.label_raw}" in {who}, p. {e.page}, but we could not tell whether that was the '
-                                 f"majority's view{why}. Check that page.", None)
+        return ("CAUTION_NOTED", f"Marked overruled in {who}, p. {e.page}, but the report doesn't show whether this is the "
+                                 "Court's view. Check that page.", None)
     said = split_sentences(o["sentence"])[-1] if o["sentence"] else ""
     if re.match(r"(?:The (?:same|said)|It|That|This|They)\b", said):
         said = o["sentence"]                     # needs the sentence before it to make sense
@@ -136,6 +135,12 @@ def get_treatment(con: sqlite3.Connection, case_id: str) -> Treatment:
     top, status, summary, overruling = None, None, "", None
     if options:
         _, top, status, summary, overruling = options[0]
+        if status == "CAUTION_NOTED":
+            # Its other labels ('not correct law') come from the same opinions, so they carry the same doubt.
+            same = [e.label_raw for e in others if e.citing_id == top.citing_id and e.category in (L.DOUBTED, L.NEGATIVE)]
+            if same:
+                summary += " The same report also marks it " + ", ".join(f'"{x}"' for x in dict.fromkeys(same)) + "."
+            others = [e for e in others if e.citing_id != top.citing_id]
     if others and (top is None or status == "CAUTION_NOTED" and others[0].category in (L.DOUBTED, L.NEGATIVE)):
         first = others[0]
         text = f'Marked "{first.label_raw}" in {first.citing_title} ({first.citing_year}).'

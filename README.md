@@ -107,7 +107,7 @@ those rows was replaced because its label came from a dissent. The rows, results
 
 A printed "overruled" label can come from a dissenting judge, or from a later judgment that only reports the news. We
 re-checked all 78 cases with such a label: 73 were overruled by the Court (26 of them in part), 2 only in a dissent, and 3 are unclear.
-The last two groups show a caution instead. The words behind each one are in [`eval/overruled_audit.md`](eval/overruled_audit.md),
+Those last 5 show a caution and are never called overruled. The words behind each one are in [`eval/overruled_audit.md`](eval/overruled_audit.md),
 which a lawyer has not reviewed.
 
 ## Known limits
@@ -161,4 +161,5 @@ explains how to rebuild it from the source data, and `render.yaml` holds the hos
   data in this repository stay under CC BY 4.0. The full list of changes is in [`data/README.md`](data/README.md).
 - **DPDP Act and Rules:** official government PDFs, listed in [`data/sources/README.md`](data/sources/README.md).
 - **Fonts:** Martel and Mukta, SIL Open Font License 1.1.
-- **Code:** licence to be confirmed before release.
+- **Code:** [AGPL-3.0](LICENSE). It covers our code only, not the court data, the government PDFs or the fonts.
+  Source: <https://github.com/im-Amrith/stillstands>

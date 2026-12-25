@@ -60,3 +60,28 @@ unclear. Written by `scripts/write_overruled_audit.py`. Not yet checked by the o
 
 ## overruled_proof.md
 The sentence, page and link behind each of e16-e25, for the owner to check. `owner_checked` stays false until then.
+
+## Commit IDs changed before release
+On 25 Dec 2026, before anything was published, we rewrote the history once. We replaced the author's private email with a GitHub
+noreply address, removed links to private AI sessions from commit messages, and removed two private planning notes from every commit. Code, eval rows,
+results, dates and order are unchanged. The tag `eval-freeze` moved to the matching commit. Because every ID changed,
+`blind20_results.json` still records the old one, `75587159faccc4f272e274b08e37fd2e4951b812`: it is left exactly as scored.
+
+| Old | New | Commit |
+|---|---|---|
+| `1985c4c6c1bc` | `dcf0842cdac5` | Project skeleton: notes, gitignore, env example, pinned requirements |
+| `4afd6ce92ebf` | `594fa2a0a5b0` | Phase 0: SCR existence index, Case Law Cited parser, 2025 treatments, check20 |
+| `9a6bbc0edd47` | `4aaea4044535` | Record Phase 0 hand-check: 20/20 links correct |
+| `6e479c4ca3e4` | `4efa2b043141` | Phase 1: 2018-2026 treatments, old-layout parser, aliases, contracts, eval |
+| `ffc8d457cace` | `0b8f0ed50871` | Freeze labels and contracts, quote overruling sentences, DPDP sources, blind20 runner |
+| `33d767f847c7` | `f3112c66f3ca` | Phase 2: Reader, Authority, Quote, Challenger, Reporter on LangGraph, with mocked-LLM tests |
+| `90fa50f2fa96` | `f0b2387825ae` | Phase 2 gate: baseline, bundled sample judgments, claim check fixes, status |
+| `238d7a34dc62` | `979f12f0813f` | Phase 3: Court's own reasoning first, clean source text, no AI review of not-found results, DPDP Compliance agent |
+| `a25199aaafbd` | `c6c9ff8af9f8` | Phase 3 gate: one-screen web app, saved samples with live run, approval by name, UI checks and screenshots |
+| `75587159facc` | `28afba7c1852` | Blind 20 rows as given by the owner, before scoring |
+| `aba6612a7cd5` | `f249458e8064` | Blind 20 scored once (3/8 made-up accepted), proof for e16-e25 |
+| `0b643ecb7f61` | `812ec7d18b33` | Phase 4 prep: new hero note, visitor limits, health check, database fetch at build, README |
+| `4d9b0a9b6a08` | `987a3604eb7b` | Fix wrong-opponent matches, missed lists, long titles, dissents, overruling names and quotes |
+| `7a23eb4fc14b` | `ace50d5ee07b` | Bug-fix gate: after-fix eval, stress test, overruled audit, e24 replaced, docs and screenshots |
+| `64837cc48fa9` | `3a3ea4c2e785` | Say why an AI answer was refused, read misread digits, hero saved again, credits and release notes |
+| `8141e111590a` | `c15d7e1b389c` | Unclear overruled labels are cautions; AGPL-3.0 licence |

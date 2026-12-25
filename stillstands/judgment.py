@@ -172,8 +172,8 @@ def _find_part(q: list[str], path: str) -> tuple[float, int, int, list[str], boo
             dq, dj = q[i1:i2], win[j1:j2]
             if tag == "replace" and not inside:      # unmatched words at either edge of the quote
                 dj = dj[:len(dq)] if i1 else dj[-len(dq):]
-            if "".join(dq) == "".join(dj):
-                continue                             # only the spacing differs
+            if "".join(dq) == "".join(dj) or digits(" ".join(dq)) == digits(" ".join(dj)):
+                continue                             # only the spacing or a misread digit differs
             if tag == "insert" and all(len(w) == 1 or w.isdigit() for w in dj):
                 continue                             # margin letters, page and footnote numbers
             changes.append(_say(" ".join(dq), " ".join(dj)))
@@ -434,7 +434,16 @@ def passages_for(path: str, claim: str, k: int = 2, size: int = 800, skip: str =
 
 def flat(ws: list[str]) -> str:
     """Words as one string, without the margin letters (A-H) of older reports."""
-    return " " + " ".join(w for w in ws if w not in "abcdefgh") + " "
+    return " " + digits(" ".join(w for w in ws if w not in "abcdefgh")) + " "
+
+
+def digits(s: str) -> str:
+    """Scans read 1 as I or l, and 0 as O: 'Article I 05', 'l989', '3O2'. Only next to real digits: 'Schedule I' stays."""
+    s = re.sub(r"\b[il] (?=0\d+\b)", "1", s)              # no number starts with a zero, so the I before it is its first digit
+    return re.sub(r"\b(?=[ilo]*\d)[\dilo]{2,}\b|\b\d[\dilo]+\b", lambda m: m.group().translate(_DIGIT), s)
+
+
+_DIGIT = str.maketrans("ilo", "110")
 
 
 def own_words(p: Passage, supporting: list[str]) -> tuple[int, str] | None:

@@ -1,12 +1,12 @@
 {
- "saved_at": "2026-12-24T20:16:24+00:00",
- "seconds": 5.9,
+ "saved_at": "2026-12-25T13:49:18+00:00",
+ "seconds": 8.8,
  "events": [
   {
    "agent": "Reader",
    "status": "done",
    "detail": "1 citation",
-   "seconds": 1.24
+   "seconds": 1.02
   },
   {
    "agent": "Compliance",
@@ -18,25 +18,25 @@
    "agent": "Authority",
    "status": "done",
    "detail": "1 of 1 matched, 1 flagged",
-   "seconds": 0.23
+   "seconds": 0.43
   },
   {
    "agent": "Quote",
    "status": "done",
    "detail": "0 quotes and 1 claim checked",
-   "seconds": 3.54
+   "seconds": 6.16
   },
   {
    "agent": "Challenger",
    "status": "done",
    "detail": "2 findings kept, 0 dropped, 0 doubted",
-   "seconds": 0.88
+   "seconds": 1.15
   },
   {
    "agent": "Reporter",
    "status": "done",
    "detail": "2 findings",
-   "seconds": 0.03
+   "seconds": 0.04
   }
  ],
  "report": {
@@ -160,24 +160,24 @@
     "source_text": "In the course of this judgment, while analysing the reasoning of the majority and minority in PV Narasimha Rao (supra) we have independently adjudicated on all the aspects of the controversy namely, whether by virtue of Articles 105 and 194 of the Constitution a Member of Parliament or the Legislative Assembly, as the case may be, can claim immunity from prosecution on a charge of bribery in a criminal court. We disagree with and overrule the judgment of the majority on this aspect.\n*PV Narasimha Rao v. State (CBI/SPE), [1998] 2 SCR 870 : (1998) 4 SCC 626 – overruled.",
     "source_url": "https://indian-supreme-court-judgments.s3.amazonaws.com/data/pdf/year=2024/english/2024_3_462_584_EN.pdf#page=121",
     "challenge": "UPHELD",
-    "challenge_reason": "The source text explicitly states that the court disagrees with and overrules the judgment of the majority in P.V. Narasimha Rao on the specific aspect of immunity from prosecution for bribery, directly supporting the finding."
+    "challenge_reason": "The source text explicitly states that the court disagrees with and overrules the judgment of the majority in P.V. Narasimha Rao on the specific aspect of immunity from prosecution for bribery."
    },
    {
     "id": "c1-claim",
     "agent": "Quote",
     "severity": "INFO",
-    "title": "Claim not confirmed by the passages we compared",
+    "title": "A passage in the judgment supports this claim",
     "quote": "The Court held that a legislator who accepts a bribe and then votes as agreed is protected by Article 105(2) of the Constitution and cannot be prosecuted for taking the bribe.",
     "start": 402,
     "end": 577,
     "citation_id": "c1",
     "basis": "llm",
-    "source": "P.V. NARASIMHA RAO ETC. ETC. versus STATE (CBL/SPE) ETC. ETC. [1998] 2 S.C.R. 870",
-    "reason": "The passages we compared do not settle this. (An AI compared 4 passages, not the whole judgment.)",
-    "source_text": null,
-    "source_url": "https://indian-supreme-court-judgments.s3.amazonaws.com/data/pdf/year=1998/english/1998_2_870_1015_EN.pdf#page=1",
-    "challenge": null,
-    "challenge_reason": null
+    "source": "P.V. NARASIMHA RAO ETC. ETC. versus STATE (CBL/SPE) ETC. ETC. [1998] 2 S.C.R. 870, PDF p. 2",
+    "reason": "The passage states that MPs who accept bribes and vote accordingly are protected by Article 105(2) and cannot be prosecuted. (An AI compared 4 passages, not the whole judgment.)",
+    "source_text": "(941-H; 942-A( 2.1. The alleged bribe takers, other than AS, had the protection of Article I 05 (2) and were not answerable in a Court of law for the alleged conspiracy and agreement. … An MP was not answerable in a court of law for something that had a nexus in his speech or vote in Parliament. If an MP had, by his speech or vote in Parliament, committed an offence, he enjoyed, by reason of Article 105 (2), immunity from prosecution therefor.",
+    "source_url": "https://indian-supreme-court-judgments.s3.amazonaws.com/data/pdf/year=1998/english/1998_2_870_1015_EN.pdf#page=2",
+    "challenge": "UPHELD",
+    "challenge_reason": "The source text confirms that the alleged bribe takers had the protection of Article 105(2) and were not answerable in a court of law for the alleged conspiracy and agreement, supporting the claim that they cannot be prosecuted."
    }
   ],
   "coverage": {

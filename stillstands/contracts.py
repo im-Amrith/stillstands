@@ -61,7 +61,7 @@ class Evidence(BaseModel):
 
 class Treatment(BaseModel):
     status: TreatmentStatus
-    summary: str                        # wording per CLAUDE.md, e.g. 'Noted as overruled in X (2024)'
+    summary: str                        # e.g. 'Noted as overruled in X (2024)'
     overruling_case: str | None = None  # set only if that case's own text says it overrules
     evidence: list[Evidence] = Field(default_factory=list)
     years_covered: list[int] = Field(default_factory=list)

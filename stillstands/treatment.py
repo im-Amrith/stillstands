@@ -1,6 +1,6 @@
 """Look up how later judgments treated a MATCHED case. Database only, no LLM.
 
-Wording rules (CLAUDE.md):
+Wording rules:
 - Say what the source says: 'Noted as overruled in X (year)'.
 - Name X as the overruling case only if X's own text says so, or a later judgment says X did it. Else 'noted as overruled in X'.
 - An 'overruled' label counts only if it is the Court's. From a dissent, or if we cannot tell: a caution that says so.

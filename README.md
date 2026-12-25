@@ -142,14 +142,23 @@ copy .env.example .env      # optional: add a Groq key for the AI checks
 `fetch_db.py` checks the database's SHA-256 and refuses a file that doesn't match. [`data/README.md`](data/README.md)
 explains how to rebuild it from the source data, and `render.yaml` holds the hosting settings.
 
-## Credits
+## How this was built
+
+- **With AI coding tools.** Claude Code wrote most of the code, tests and documentation, under our direction. We set the rules
+  and the tests it had to pass, and supplied the blind citations.
+- **With parts of an earlier project.** Compliance Claw is a teammate's own project from before the hackathon, used with
+  permission. Its PDF loader (try one PDF reader, then a second) is adapted here. Its retriever and its LangGraph agent gave us
+  two patterns, and no code lines were copied from those. [`REUSED.md`](REUSED.md) lists each file and what changed.
+- **Not the first of its kind.** Other tools that check case citations exist. We don't claim to be the first or the only one.
+- The running app uses gpt-oss-20b, gpt-oss-120b and qwen3.8-27b through Groq.
+
+## Credits and licences
 
 - **Judgment data:** "Indian Supreme Court Judgments" by Vanga / Dattam Labs, from the
   [Registry of Open Data on AWS](https://registry.opendata.aws/indian-supreme-court-judgments/), licensed under
-  [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). We removed repeated rows, normalised party names, and extracted
-  citation links and treatment labels from the PDFs. The full list of changes is in [`data/README.md`](data/README.md).
+  [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). We removed repeated rows, normalised party names, extracted
+  citation links and treatment labels from the PDFs, and worked out which cases were overruled and by whom. `law.db` and the court
+  data in this repository stay under CC BY 4.0. The full list of changes is in [`data/README.md`](data/README.md).
 - **DPDP Act and Rules:** official government PDFs, listed in [`data/sources/README.md`](data/sources/README.md).
-- **Reused work:** three ideas from a teammate's earlier project, with permission. See [`REUSED.md`](REUSED.md).
 - **Fonts:** Martel and Mukta, SIL Open Font License 1.1.
-- **AI tools used:** Claude Code helped write the code, tests and documentation. The running app uses gpt-oss-20b,
-  gpt-oss-120b and qwen3.8-27b through Groq.
+- **Code:** licence to be confirmed before release.

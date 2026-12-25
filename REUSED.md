@@ -13,5 +13,5 @@ One earlier project was used, with its owner's permission: **Compliance Claw**
 Nothing else came from that project: no tools, prompts, data, documents, package files or settings.
 
 Everything else in this repository was written from scratch during the hackathon. Outside data and its licence are described in
-`README.md` and `data/README.md`; official legal sources are listed in `data/sources/README.md`. Fonts: Martel and Mukta,
+`README.md` and `data/README.md`; official legal sources are listed in `data/sources/README.md`. Fonts: Funnel Display and Host Grotesk,
 SIL Open Font License 1.1 (`static/fonts/`).

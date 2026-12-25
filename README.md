@@ -160,6 +160,6 @@ explains how to rebuild it from the source data, and `render.yaml` holds the hos
   citation links and treatment labels from the PDFs, and worked out which cases were overruled and by whom. `law.db` and the court
   data in this repository stay under CC BY 4.0. The full list of changes is in [`data/README.md`](data/README.md).
 - **DPDP Act and Rules:** official government PDFs, listed in [`data/sources/README.md`](data/sources/README.md).
-- **Fonts:** Martel and Mukta, SIL Open Font License 1.1.
+- **Fonts:** Funnel Display and Host Grotesk, SIL Open Font License 1.1.
 - **Code:** [AGPL-3.0](LICENSE). It covers our code only, not the court data, the government PDFs or the fonts.
   Source: <https://github.com/im-Amrith/stillstands>

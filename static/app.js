@@ -20,6 +20,12 @@ const JOB = {
 const SEV = { HIGH: "High", CHECK: "Check", INFO: "Info" };
 const RANK = { HIGH: 0, CHECK: 1, INFO: 2 };
 const LATER = "Not yet in force, prepare now";
+// A marked line from each sample, shown on the start page.
+const PEEK = {
+  "1_overruled": ["The question is settled by the Constitution Bench in ", "P.V. Narasimha Rao v. State (CBI/SPE), (1998) 4 SCC 626", ".", "HIGH"],
+  "2_mixed": ["The defendants also rely on ", "Raghunandan Prasad Vashistha v. Kamla Kumari Trivedi, (2016) 14 SCC 1187", ", where the Court held…", "HIGH"],
+  "3_privacy_policy": ["By visiting our website or app, ", "you are deemed to have agreed", " to all of it.", "CHECK"],
+};
 const state = { draft: "", report: null, sample: null, run: 0 };
 const plural = (n, one, many) => `${n} ${n === 1 ? one : many || one + "s"}`;
 const wide = () => window.matchMedia("(min-width: 861px)").matches;
@@ -122,6 +128,23 @@ function safeLink(url) {
 }
 // Something missing has no sentence of its own, so it is anchored to the title of the policy.
 const wholeText = (f) => f.agent === "Compliance" && !state.draft.slice(0, f.start).trim() && !f.title.includes(": ");
+// Marks the words that one passage has and the other lacks. Long passages are left plain.
+function compareWords(a, b) {
+  const A = a.split(/(\s+)/), B = b.split(/(\s+)/);
+  if (A.length * B.length > 250000) return [[a], [b]];
+  const key = (w) => w.toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
+  const L = Array.from({ length: A.length + 1 }, () => new Uint16Array(B.length + 1));
+  for (let i = A.length - 1; i >= 0; i--) for (let k = B.length - 1; k >= 0; k--)
+    L[i][k] = key(A[i]) === key(B[k]) ? L[i + 1][k + 1] + 1 : Math.max(L[i + 1][k], L[i][k + 1]);
+  const mark = (w) => (key(w) ? el("span", { class: "diff" }, w) : w), x = [], y = [];
+  let i = 0, k = 0;
+  while (i < A.length || k < B.length) {
+    if (i < A.length && k < B.length && key(A[i]) === key(B[k])) { x.push(A[i++]); y.push(B[k++]); }
+    else if (k >= B.length || (i < A.length && L[i + 1][k] >= L[i][k + 1])) x.push(mark(A[i++]));
+    else y.push(mark(B[k++]));
+  }
+  return [x, y];
+}
 function drawFinding(f) {
   let reason = f.reason, tag = null;
   if (reason.startsWith(LATER)) {
@@ -131,21 +154,23 @@ function drawFinding(f) {
   }
   const url = f.source_url && safeLink(f.source_url);
   const whole = wholeText(f);
+  let mine = [f.quote], theirs = null;
+  if (f.agent === "Quote" && f.title.startsWith("Quote differs") && f.source_text && !f.source_text.includes("\n")) [mine, theirs] = compareWords(f.quote, f.source_text);
   const body = el("div", { class: "body", id: `body-${f.id}`, hidden: true },
     tag, el("p", {}, reason),
     el("dl", { class: "pair" },
-      el("dt", {}, "Your draft"), whole ? el("dd", { class: "where" }, "About the whole policy, not one sentence.") : el("dd", {}, `“${f.quote}”`),
-      f.source_text ? el("dt", {}, f.agent === "Compliance" ? "The law" : "Source text") : null,
-      f.source_text ? el("dd", { class: "src" }, f.source_text.split("\n").map((p) => el("p", {}, `“${p}”`))) : null,
-      el("dt", {}, "Source"),
-      el("dd", { class: "where" }, url ? el("a", { href: url, target: "_blank", rel: "noopener noreferrer" }, `${f.source} (opens the PDF)`) : f.source)),
+      el("div", { class: "mine" }, el("dt", {}, "Your draft"), whole ? el("dd", {}, "About the whole policy, not one sentence.") : el("dd", {}, "“", mine, "”")),
+      f.source_text ? el("div", { class: "src" }, el("dt", {}, f.agent === "Compliance" ? "The law" : "Source text"),
+        el("dd", {}, theirs ? el("p", {}, "“", theirs, "”") : f.source_text.split("\n").map((p) => el("p", {}, `“${p}”`)))) : null,
+      el("div", { class: "where" }, el("dt", {}, "Source"),
+        el("dd", {}, url ? el("a", { href: url, target: "_blank", rel: "noopener noreferrer" }, `${f.source} (opens the PDF)`) : f.source))),
     challengeLine(f),
     el("button", { type: "button", class: "link show", onclick: () => showInDraft(f.id) }, "Show in the draft"));
   const head = el("button", {
     type: "button", class: "head", id: `head-${f.id}`, "aria-expanded": "false", "aria-controls": `body-${f.id}`,
     onclick: () => { if (toggle(f.id)) { if (wide()) showInDraft(f.id); else light(f.id); } },
   }, el("span", { class: `sev sev-${f.severity}` }, SEV[f.severity]), el("strong", {}, f.title), el("em", {}, whole ? "The whole policy" : f.quote));
-  return el("div", { class: "finding" }, el("h3", {}, head), body);
+  return el("div", { class: `finding is-${f.severity}` }, el("h3", {}, head), body);
 }
 function stamp(a) {
   if (!a) return el("p", { class: "stamp", id: "stamp" }, state.report.status_text);
@@ -206,6 +231,8 @@ function drawReport() {
   const skipped = r.notices.filter((n) => n.startsWith("DPDP check skipped")), loud = r.notices.filter((n) => !skipped.includes(n));
   const parts = [
     el("div", { class: "status" }, el("div", {}, el("h2", {}, probs), el("p", { class: "tally" }, tally.join(" "))), stamp(r.approved_by ? r : null)),
+    el("ul", { class: "counts", "aria-label": "Findings by level" }, ["HIGH", "CHECK", "INFO"].map((s) =>
+      el("li", { class: `count-${s}`, "data-n": c[s] }, el("b", {}, String(c[s])), { HIGH: "high priority", CHECK: "to check", INFO: "for information" }[s]))),
     loud.length ? el("ul", { class: "notes", "aria-label": "Please note" }, loud.map((n) => el("li", {}, n))) : null,
     ...["HIGH", "CHECK"].flatMap((s) => by(s).map(drawFinding)),
   ];
@@ -347,7 +374,8 @@ $("tab-findings").addEventListener("click", () => setTab("findings"));
   try {
     const s = await (await fetch("/api/start")).json();
     $("samples").replaceChildren(...s.samples.map((x) =>
-      el("li", {}, el("button", { type: "button", onclick: () => openSample(x.id) }, el("b", {}, x.title), x.about))));
+      el("li", {}, el("button", { type: "button", onclick: () => openSample(x.id) }, el("b", {}, x.title), el("span", {}, x.about),
+        PEEK[x.id] ? el("span", { class: "peek", "aria-hidden": "true" }, PEEK[x.id][0], el("span", { class: `hl hl-${PEEK[x.id][3]}` }, PEEK[x.id][1]), PEEK[x.id][2]) : null))));
     const c = s.coverage;
     $("cover").textContent = `Our index holds ${c.cases_in_index.toLocaleString("en-IN")} Supreme Court cases, ${c.index_years}. We read later treatment from judgments of ${c.treatment_years}. No High Court cases.`
       + (s.live ? "" : " The AI steps are switched off right now, so live checks use the database and text matching only.");

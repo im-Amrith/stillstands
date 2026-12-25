@@ -9,6 +9,10 @@ final report.
 
 It is a checking aid, **not legal advice**.
 
+**[Try it live](https://stillstands.onrender.com)** (no login) | **[Watch the demo, 3:50](https://youtu.be/qLBujzXNB-c)** | Made for Slay Hacks 2026
+
+[![Watch the demo: one missing word can reverse a judgment](docs/video_thumbnail.png)](https://youtu.be/qLBujzXNB-c)
+
 ![The hero sample: a real case, noted as overruled on this point](docs/screenshots/desktop_1_overruled.png)
 
 ## The problem
@@ -17,9 +21,23 @@ A citation can be wrong in ways that are easy to miss: the case may not exist, i
 words may not be in it. Small firms and startups often have no research team to check each one. AI writing tools make this
 harder, because a made-up citation looks just like a real one.
 
+In July 2026, in *Pooja Ramesh Singh v. Jammu and Kashmir Bank*, the Supreme Court of India dealt with a tribunal that had
+relied on citations that did not exist and appeared to be AI-generated
+([Landmark Judgment Summaries](https://www.sci.gov.in/landmark-judgment-summaries/)).
+
+## Our solution, and who it helps
+
+StillStands checks a draft before it is sent, and shows the page behind each finding so a person can decide quickly.
+
+- **Small law firms** can catch an overruled case or an altered quote before it reaches a court or a client.
+- **Startups** can see where a privacy policy falls short of duties that start around May 2027, while there is time to fix it.
+- **Courts and the public** benefit when fewer wrong citations are filed.
+
+We have not measured these benefits with real users yet. What we have measured is in [How well it works](#how-well-it-works).
+
 ## Try it in 60 seconds
 
-No login or key is needed. On the free host, the first visit after a quiet spell can be slow while the site wakes up.
+Open **<https://stillstands.onrender.com>**. No login or key is needed. On the free host, the first visit after a quiet spell can be slow while the site wakes up.
 
 1. Open the first sample. The case is real, but the finding shows the 2024 judgment that overruled it on this point, with
    the page and a link to the official PDF.
@@ -54,6 +72,24 @@ draft -> Reader -> [Authority -> Quote] and [Compliance] -> Challenger -> Report
   supported or contradicted, the words it relies on must really be in the judgment, or we show "not confirmed".
 - If the AI is down or out of quota, the database and text checks still run, and the report says what was skipped.
 - A draft is treated as text to check, never as instructions. We test this with drafts that tell the AI to approve everything.
+
+### Technology
+
+| Part | What we use |
+|---|---|
+| AI models | `gpt-oss-20b` (Reader), `gpt-oss-120b` (Quote and Compliance), `qwen3.8-27b` (Challenger) |
+| AI API | Groq, with answers checked against a fixed structure |
+| Agents | LangGraph |
+| App | Python, FastAPI, Pydantic, and a plain HTML, CSS and JavaScript page |
+| Data and search | SQLite with full-text search |
+| Reading PDFs | pypdf and PyMuPDF |
+| Hosting | Render |
+
+### More screenshots
+
+| A dropped word in a quote | A privacy policy check |
+|---|---|
+| ![The judgment says "not", the draft leaves it out](docs/screenshots/desktop_2_mixed.png) | ![Nine points to check in a made-up company's policy](docs/screenshots/desktop_3_privacy_policy.png) |
 
 ## How well it works
 
@@ -141,6 +177,11 @@ copy .env.example .env      # optional: add a Groq key for the AI checks
 
 `fetch_db.py` checks the database's SHA-256 and refuses a file that doesn't match. [`data/README.md`](data/README.md)
 explains how to rebuild it from the source data, and `render.yaml` holds the hosting settings.
+
+## Team
+
+- **Amrithesh S Menon** ([@im-Amrith](https://github.com/im-Amrith))
+- **Yajushi Vudatha** ([@yajushivudatha](https://github.com/yajushivudatha)), author of Compliance Claw, parts of which are adapted here
 
 ## How this was built
 
